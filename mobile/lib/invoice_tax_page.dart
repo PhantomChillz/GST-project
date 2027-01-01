@@ -30,6 +30,7 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
   bool _reading = false;
   String? _readText;
   ReceiptTaxDraft? _summary;
+  String? _itemIssue;
   bool _totalFromComponents = false;
 
   @override
@@ -68,6 +69,7 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
     _selections.clear();
     _confirmed = false;
     _summary = draft.summary;
+    _itemIssue = draft.itemIssue;
     _split = draft.split;
   }
 
@@ -402,6 +404,7 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
                     ),
                   ],
                   if (_readText != null) ...[
+                    if (_itemIssue != null) Text(_itemIssue!),
                     Text(
                       _lines.isEmpty
                           ? 'No item rows could be read. Review the detected text or add the items from your bill.'

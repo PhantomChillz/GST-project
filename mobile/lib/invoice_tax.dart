@@ -12,6 +12,7 @@ typedef InvoiceDraft = ({
   int? printedGst,
   ReceiptTaxDraft summary,
   InvoiceSplit split,
+  String? itemIssue,
 });
 
 class InvoiceLine {
@@ -223,25 +224,52 @@ InvoiceDraft readInvoice(String text) {
   String identity(InvoiceLine line) =>
       line.description.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
   final lines = <InvoiceLine>[];
-  if (passes.isNotEmpty &&
-      passes.every(
-        (rows) =>
-            rows.length == passes.first.length &&
-            List.generate(
-              rows.length,
-              (i) => identity(rows[i]) == identity(passes.first[i]),
-            ).every((same) => same),
-      )) {
+  String? itemIssue;
+  if (passes.isNotEmpty) {
+    final fullest = passes.reduce((a, b) => b.length > a.length ? b : a);
+    final groups = [
+      for (final rows in passes)
+        <String, List<InvoiceLine>>{
+          for (final id in rows.map(identity).toSet())
+            id: rows.where((row) => identity(row) == id).toList(),
+        },
+    ];
+    final occurrences = <String, int>{};
+    final counts = <String, int>{};
+    for (final row in fullest) {
+      counts.update(identity(row), (value) => value + 1, ifAbsent: () => 1);
+    }
+    if (groups.any(
+      (group) =>
+          group.length != counts.length ||
+          counts.entries.any(
+            (entry) => group[entry.key]?.length != entry.value,
+          ),
+    )) {
+      itemIssue = 'Some item rows differ between readings. Review the detected list against the bill.';
+    }
     T? agreed<T>(Iterable<T?> values) {
       final present = values.whereType<T>().toSet();
+      if (present.length > 1) {
+        itemIssue = 'Some item values differ between readings. Review the blank or missing fields.';
+      }
       return present.length == 1 ? present.single : null;
     }
 
-    for (var i = 0; i < passes.first.length; i++) {
-      final reads = passes.map((rows) => rows[i]).toList();
+    for (final row in fullest) {
+      final id = identity(row);
+      final index = occurrences.update(
+        id,
+        (value) => value + 1,
+        ifAbsent: () => 0,
+      );
+      final reads = [
+        for (final group in groups)
+          if (group[id]?.length == counts[id]) group[id]![index],
+      ];
       lines.add(
         InvoiceLine(
-          description: reads.first.description,
+          description: row.description,
           quantity: agreed(reads.map((line) => line.quantity)),
           code:
               agreed(
@@ -259,6 +287,7 @@ InvoiceDraft readInvoice(String text) {
   // A summary belongs to a line only if the sole line accounts for the
   // entire explicitly printed taxable value.
   if (lines.length == 1 &&
+      itemIssue == null &&
       split == InvoiceSplit.intraState &&
       summary.summaryIssue == null &&
       lines.single.value != null &&
@@ -285,6 +314,7 @@ InvoiceDraft readInvoice(String text) {
     printedGst: summary.totalGstPaise,
     summary: summary,
     split: split,
+    itemIssue: itemIssue,
   );
 }
 

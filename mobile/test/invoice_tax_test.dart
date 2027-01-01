@@ -157,6 +157,15 @@ void main() {
     },
   );
 
+  test('retains the fuller item list when a second OCR read misses a row', () {
+    final draft = readInvoice(
+      'Laptop 8471 1000.00 18% 180.00\nMilk 0401 50.00 0% 0.00\f'
+      'Milk 0401 50.00 0% 0.00',
+    );
+    expect(draft.lines.map((line) => line.description), ['Laptop', 'Milk']);
+    expect(draft.itemIssue, isNotNull);
+  });
+
   test('reads multiline receipt items without inventing line taxes', () {
     final bill = readInvoice(
       'HSN Code Qty Price Disc Amt\n'
