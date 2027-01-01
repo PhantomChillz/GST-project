@@ -70,7 +70,6 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     _totalGst.text = _amountText(draft.totalGstPaise);
     _usesUtgst = draft.usesUtgst;
     _premises = RestaurantPremises.unknown;
-    _confirmed = draft.summaryIssue == null;
     _result = null;
     final found = [
       draft.date,
@@ -78,6 +77,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
       draft.cgstPaise,
       draft.stateGstPaise,
     ].where((value) => value != null).length;
+    _confirmed = found == 4 && draft.summaryIssue == null;
     if (found == 4) _result = _evaluate();
     _notice =
         draft.summaryIssue ??
@@ -217,6 +217,11 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     final component = result.expectedComponentPaise;
     final charged = result.chargedPaise;
     final stateTax = _usesUtgst ? 'UTGST' : 'SGST';
+    final taxable = parsePaise(_taxable.text);
+    final central = parsePaise(_cgst.text);
+    final state = parsePaise(_stateGst.text);
+    String detail(int amount, String rate) =>
+        '${formatPaise(amount)}${rate.trim().isEmpty ? '' : ' ($rate%)'}';
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -241,8 +246,15 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
               ],
             ),
             const SizedBox(height: 10),
+            if (taxable != null)
+              Text('Amount before GST · ${formatPaise(taxable)}'),
+            if (central != null)
+              Text('CGST charged · ${detail(central, _cgstRate.text)}'),
+            if (state != null)
+              Text('$stateTax charged · ${detail(state, _stateGstRate.text)}'),
             if (charged != null)
               Text('Sum of tax components · ${formatPaise(charged)}'),
+            const SizedBox(height: 8),
             if (component != null) ...[
               Text('Expected · ${result.expectedRate}% total'),
               Text(
