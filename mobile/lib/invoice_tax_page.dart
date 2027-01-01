@@ -109,7 +109,10 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _LineEditor(line: previous, catalog: catalog),
+      builder: (_) => _LineEditor(
+        line: previous == null ? null : _classifiedLine(catalog, previous),
+        catalog: catalog,
+      ),
     );
     if (result == null || !mounted) return;
     setState(() {
@@ -171,35 +174,85 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
     if (mounted && rule != null) setState(() => _selections[line] = rule);
   }
 
+  InvoiceLine _classifiedLine(GstCatalog? catalog, InvoiceLine line) {
+    if (catalog == null || line.code.isNotEmpty) return line;
+    final matches = catalog.classify(line);
+    if (matches.length != 1 ||
+        matches.single.evidence == 'Possible description match')
+      return line;
+    return line.withCode(matches.single.category.code);
+  }
+
+  GstRule? _automaticRule(GstCatalog? catalog, InvoiceLine line) =>
+      catalog?.selectRule(
+        _classifiedLine(catalog, line),
+        parseInvoiceDate(_date.text.trim()),
+        _split,
+      );
+
+  LineTaxResult _assess(GstCatalog? catalog, InvoiceLine line) {
+    final classified = _classifiedLine(catalog, line);
+    final rule = _selections[line] ?? _automaticRule(catalog, line);
+    final result = checkInvoiceLine(classified, rule, _split);
+    if (line.code.isEmpty &&
+        classified.code.isNotEmpty &&
+        _selections[line] == null) {
+      return (
+        verdict: TaxVerdict.needsReview,
+        expected: result.expected,
+        detail: 'Item classification suggested from the description. Confirm the suggested code to complete the check.',
+      );
+    }
+    return result;
+  }
+
   Widget _lineCard(GstCatalog? catalog, int index) {
     final line = _lines[index];
+    final classified = _classifiedLine(catalog, line);
     final rules =
         catalog?.rulesFor(
-          line.code,
+          classified.code,
           parseInvoiceDate(_date.text.trim()),
           _split,
           roomValuePerDay: line.roomValuePerDay,
         ) ??
         [];
-    final choice = _selections[line];
+    final choice = _selections[line] ?? _automaticRule(catalog, line);
+    final date = parseInvoiceDate(_date.text.trim());
+    final catalogSplit = _split == InvoiceSplit.unknown
+        ? InvoiceSplit.intraState
+        : _split;
+    final currentCandidates =
+        catalog?.rulesFor(
+          classified.code,
+          date,
+          catalogSplit,
+          roomValuePerDay: classified.roomValuePerDay,
+          codeSpecificOnly: true,
+        ) ??
+        const <GstRule>[];
+    final lastReviewed = catalog?.reviewedThrough;
+    final historical =
+        currentCandidates.isEmpty &&
+        date != null &&
+        lastReviewed != null &&
+        date.isAfter(lastReviewed);
+    final candidateRules = historical
+        ? catalog!.rulesFor(
+            classified.code,
+            lastReviewed,
+            catalogSplit,
+            roomValuePerDay: classified.roomValuePerDay,
+            codeSpecificOnly: true,
+          )
+        : currentCandidates;
     final rateCandidates =
-        (_split == InvoiceSplit.unknown
-                ? catalog?.rulesFor(
-                        line.code,
-                        parseInvoiceDate(_date.text.trim()),
-                        InvoiceSplit.intraState,
-                        roomValuePerDay: line.roomValuePerDay,
-                      ) ??
-                      const <GstRule>[]
-                : rules)
-            .map((rule) => rule.rate)
-            .toSet()
-            .toList()
-          ..sort();
+        candidateRules.map((rule) => rule.rate).toSet().toList()..sort();
     final suggestions = line.code.isEmpty
-        ? catalog?.search(line.description) ?? const <GstCode>[]
+        ? catalog?.classify(line).map((match) => match.category).toList() ??
+              const <GstCode>[]
         : const <GstCode>[];
-    final result = checkInvoiceLine(line, choice, _split);
+    final result = _assess(catalog, line);
     final title = switch (result.verdict) {
       TaxVerdict.matches => 'Matches selected rule',
       TaxVerdict.mismatch => 'GST mismatch',
@@ -241,6 +294,16 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
             if (line.value != null)
               Text('Line amount · ${formatPaise(line.value!)}'),
             if (line.code.isNotEmpty) Text('HSN/SAC ${line.code}'),
+            if (line.code.isEmpty && classified.code.isNotEmpty) ...[
+              Text('Suggested HSN/SAC ${classified.code}'),
+              TextButton(
+                onPressed: () => setState(() {
+                  _lines[index] = classified;
+                  _selections.remove(line);
+                }),
+                child: const Text('Confirm suggested category'),
+              ),
+            ],
             if (line.charged != null)
               Text('GST charged · ${formatPaise(line.charged!)}'),
             if (line.central != null)
@@ -252,8 +315,12 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
             Text(title, style: Theme.of(context).textTheme.labelLarge),
             if (choice == null && rateCandidates.isNotEmpty) ...[
               Text(
-                'Catalog GST rates · ${rateCandidates.map((rate) => '${_number(rate)}%').join(' / ')}',
+                '${historical ? 'Last reviewed reference rates' : 'Catalog GST rates'} · ${rateCandidates.map((rate) => '${_number(rate)}%').join(' / ')}',
               ),
+              if (historical)
+                Text(
+                  'Bill date is outside the verified goods schedule. Reference date: ${lastReviewed.toIso8601String().split('T').first}.',
+                ),
               if (line.printedRate != null)
                 Text(
                   rateCandidates.contains(line.printedRate)
@@ -292,6 +359,9 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
                 ),
               ),
             if (choice != null) ...[
+              if (_selections[line] == null)
+                const Text('Rate selected from the dated catalog'),
+
               Text('${_number(choice.rate)}% · ${choice.id}'),
               Text(result.detail),
               if (result.expected != null)
@@ -326,9 +396,7 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
       future: _catalog,
       builder: (context, snapshot) {
         final catalog = snapshot.data;
-        final results = _lines
-            .map((line) => checkInvoiceLine(line, _selections[line], _split))
-            .toList();
+        final results = _lines.map((line) => _assess(catalog, line)).toList();
         final unresolved = results
             .where((result) => result.verdict == TaxVerdict.needsReview)
             .length;
@@ -652,6 +720,46 @@ class _LineEditorState extends State<_LineEditor> {
     super.dispose();
   }
 
+  Future<void> _browseCategories() async {
+    final catalog = widget.catalog;
+    if (catalog == null) return;
+    final root = await showModalBottomSheet<GstCode>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => _CategoryList(
+        title: 'Goods and service categories',
+        entries: catalog.categoryRoots,
+      ),
+    );
+    if (root == null || !mounted) return;
+    var selected = root;
+    if (!root.service) {
+      final heading = await showModalBottomSheet<GstCode>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => _CategoryList(
+          title: root.label,
+          entries: catalog.categoryHeadings
+              .where(
+                (entry) => !entry.service && entry.code.startsWith(root.code),
+              )
+              .toList(),
+        ),
+      );
+      if (heading == null || !mounted) return;
+      selected = heading;
+    }
+    setState(() {
+      _code.text = selected.code;
+      _suggestions = catalog
+          .search(selected.code)
+          .where((entry) => entry.code != selected.code)
+          .toList();
+    });
+  }
+
   Widget _amount(TextEditingController controller, String label) =>
       TextFormField(
         controller: controller,
@@ -716,6 +824,10 @@ class _LineEditorState extends State<_LineEditor> {
                   }),
             child: const Text('Search HSN/SAC catalog'),
           ),
+          TextButton(
+            onPressed: widget.catalog == null ? null : _browseCategories,
+            child: const Text('Browse all categories'),
+          ),
           for (final entry in _suggestions)
             ListTile(
               title: Text('${entry.service ? 'SAC' : 'HSN'} ${entry.code}'),
@@ -770,6 +882,35 @@ class _LineEditorState extends State<_LineEditor> {
           ),
         ],
       ),
+    ),
+  );
+}
+
+class _CategoryList extends StatelessWidget {
+  const _CategoryList({required this.title, required this.entries});
+  final String title;
+  final List<GstCode> entries;
+
+  @override
+  Widget build(BuildContext context) => DraggableScrollableSheet(
+    expand: false,
+    initialChildSize: .8,
+    builder: (context, controller) => ListView.builder(
+      controller: controller,
+      itemCount: entries.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0)
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+          );
+        final entry = entries[index - 1];
+        return ListTile(
+          title: Text(entry.label),
+          subtitle: Text('${entry.service ? 'SAC' : 'HSN'} ${entry.code}'),
+          onTap: () => Navigator.pop(context, entry),
+        );
+      },
     ),
   );
 }

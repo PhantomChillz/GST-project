@@ -230,6 +230,81 @@ void main() {
     },
   );
 
+  test('catalog classification uses printed codes or item language independently of the rate', () async {
+    final catalog = await GstCatalog.load();
+    expect(catalog.codes.length, greaterThan(22000));
+    expect(catalog.categoryRoots.length, 129);
+    final date = DateTime.utc(2026, 10, 31);
+    final printed = const InvoiceLine(
+      description: 'Laptop',
+      code: '8471',
+      printedRate: 500,
+    );
+    expect(catalog.classify(printed).single.exact, isTrue);
+    expect(
+      catalog
+          .classify(const InvoiceLine(description: 'Laptop'))
+          .single
+          .category
+          .code,
+      '8471',
+    );
+    expect(
+      catalog.classify(const InvoiceLine(description: 'Laptop')).single.exact,
+      isFalse,
+    );
+    expect(
+      catalog.selectRule(printed, date, InvoiceSplit.interState)?.rate,
+      1800,
+    );
+    expect(catalog.selectRule(printed, date, InvoiceSplit.unknown)?.rate, 1800);
+    expect(
+      catalog.selectRule(
+        const InvoiceLine(code: '996331'),
+        date,
+        InvoiceSplit.intraState,
+      ),
+      isNull,
+    );
+    expect(
+      catalog.selectRule(
+        const InvoiceLine(code: '9993'),
+        date,
+        InvoiceSplit.intraState,
+      ),
+      isNull,
+    );
+    expect(
+      catalog.rulesFor('998222', date, InvoiceSplit.intraState).single.rate,
+      1800,
+    );
+    expect(
+      catalog
+          .rulesFor('9964', date, InvoiceSplit.intraState)
+          .map((rule) => rule.rate),
+      [500, 1800],
+    );
+    expect(
+      catalog.classify(const InvoiceLine(description: 'zzzzxxkq')).isEmpty,
+      isTrue,
+    );
+  });
+
+  test('assists a single item with a separately printed code', () {
+    final draft = readInvoice(
+      'Item Qty Amount\nLaptop 1 1000.00\nHSN: 8471\nTotal 1000.00',
+    );
+    expect(draft.lines.single.code, '8471');
+  });
+
+  test('assigns printed codes to their own item rows', () {
+    final draft = readInvoice(
+      'Item Qty Amount\nLaptop 1 1000.00\nHSN: 8471\nHaircut SAC 999721 1 100.00\nTotal 1100.00',
+    );
+    expect(draft.lines.map((line) => line.code), ['8471', '999721']);
+    expect(draft.lines.map((line) => line.value), [100000, 10000]);
+  });
+
   test(
     'checks inclusive prices, optional printed rates and explicit components',
     () {

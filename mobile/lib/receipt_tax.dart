@@ -6,6 +6,12 @@ const gstRateSchedule =
     'https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html';
 const specifiedPremisesNotification =
     'https://gstcouncil.gov.in/sites/default/files/2025-01/ctr05-2025.pdf';
+const restaurantService2026 =
+    'https://egazette.gov.in/WriteReadData/2026/277456.pdf';
+String restaurantCreditCondition(DateTime day) =>
+    day.isBefore(DateTime.utc(2026, 11, 1))
+    ? 'subject to the applicable input-tax-credit restriction'
+    : 'subject to the input-tax-credit restriction with the permitted same-line restaurant-service credit exception';
 const restaurantServiceCircular =
     'https://cbic-gst.gov.in/pdf/Circular-No-164-2021-GST.pdf';
 
@@ -120,7 +126,7 @@ RestaurantTaxResult checkRestaurantTax({
   final stateTax = usesUtgst ? 'UTGST' : 'SGST';
   final rule = premises == RestaurantPremises.specified
       ? 'Restaurant service at specified premises is taxed at 18% under heading 9963, entry 7(vi).'
-      : 'Restaurant service outside specified premises is taxed at 5% under heading 9963, entry 7(ii), subject to the supplier not taking input tax credit. Qualifying takeaway is restaurant service.';
+      : 'Restaurant service outside specified premises is taxed at 5% under heading 9963, entry 7(ii), ${restaurantCreditCondition(day)}. Qualifying takeaway is restaurant service.';
   // One paise covers rounding a fraction of a paise up or down on the summary.
   final amountsMatch =
       (cgstPaise * 10000 - exactComponent).abs() < 10000 &&

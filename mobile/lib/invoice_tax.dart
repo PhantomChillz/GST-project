@@ -43,6 +43,21 @@ class InvoiceLine {
   final int? cess;
   final int? roomValuePerDay;
   final bool includesTax;
+
+  InvoiceLine withCode(String code) => InvoiceLine(
+    description: description,
+    quantity: quantity,
+    code: code,
+    value: value,
+    charged: charged,
+    printedRate: printedRate,
+    central: central,
+    state: state,
+    integrated: integrated,
+    cess: cess,
+    roomValuePerDay: roomValuePerDay,
+    includesTax: includesTax,
+  );
 }
 
 final _invoiceRow = RegExp(
@@ -82,6 +97,10 @@ final _simpleBillEnd = RegExp(
   caseSensitive: false,
 );
 
+final _labeledCode = RegExp(
+  r'\b(?:HSN(?:\s*/\s*SAC)?|SAC)(?:\s+CODE)?\s*[:#-]?\s*(\d{8}|\d{6}|\d{4})\b',
+  caseSensitive: false,
+);
 List<InvoiceLine> _readSimpleBillRows(
   List<String> lines,
   int header, {
@@ -92,13 +111,36 @@ List<InvoiceLine> _readSimpleBillRows(
       in lines
           .skip(header + 1)
           .takeWhile((line) => !_simpleBillEnd.hasMatch(line))) {
-    final match = (priced ? _pricedBillRow : _simpleBillRow).firstMatch(line);
+    final code = _labeledCode.firstMatch(line);
+    // Some thermal bills print the code underneath each item or in its
+    // description column. Associate only explicitly labelled codes.
+    if (code != null &&
+        line.substring(0, code.start).trim().isEmpty &&
+        line.substring(code.end).trim().isEmpty &&
+        rows.isNotEmpty) {
+      final previous = rows.removeLast();
+      rows.add(
+        previous.withCode(
+          previous.code.isEmpty || previous.code == code[1] ? code[1]! : '',
+        ),
+      );
+      continue;
+    }
+    final clean = code == null
+        ? line
+        : line.replaceRange(code.start, code.end, ' ');
+    final match = (priced ? _pricedBillRow : _simpleBillRow).firstMatch(clean);
     if (match != null &&
         RegExp(r'[A-Z]', caseSensitive: false).hasMatch(match[1]!)) {
       final value = parsePaise(match[priced ? 4 : 3]!);
       if (value != null)
         rows.add(
-          InvoiceLine(description: match[1]!, quantity: match[2], value: value),
+          InvoiceLine(
+            description: match[1]!.trim(),
+            quantity: match[2],
+            code: code?[1] ?? '',
+            value: value,
+          ),
         );
     } else if (rows.isNotEmpty && RegExp(r'^\([^)]+\)$').hasMatch(line)) {
       final last = rows.removeLast();
@@ -106,6 +148,7 @@ List<InvoiceLine> _readSimpleBillRows(
         InvoiceLine(
           description: '${last.description} $line',
           quantity: last.quantity,
+          code: last.code,
           value: last.value,
         ),
       );
@@ -283,6 +326,13 @@ InvoiceDraft readInvoice(String text) {
       );
     }
   }
+  if (lines.length == 1 && lines.single.code.isEmpty) {
+    final printed = _labeledCode
+        .allMatches(text)
+        .map((match) => match[1]!)
+        .toSet();
+    if (printed.length == 1) lines[0] = lines.single.withCode(printed.single);
+  }
   final split = detectInvoiceSplit(text, summary);
   // A summary belongs to a line only if the sole line accounts for the
   // entire explicitly printed taxable value.
@@ -360,6 +410,38 @@ InvoiceSplit detectInvoiceSplit(String text, ReceiptTaxDraft summary) {
 
 typedef GstCode = ({String code, String label, bool service});
 
+typedef ClassificationMatch = ({GstCode category, String evidence, bool exact});
+
+String _classificationText(String value) =>
+    value.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim();
+
+// Consumer terms for tariff descriptions that use formal terminology.
+// These map to catalog headings only; rates are always looked up independently.
+const _categoryAliases = <String, String>{
+  'laptop': '8471',
+  'notebook computer': '8471',
+  'desktop computer': '8471',
+  'smartphone': '851713',
+  'mobile phone': '851713',
+  'haircut': '999721',
+  'hair cut': '999721',
+  'barber': '999721',
+  'computer repair': '998713',
+  'laptop repair': '998713',
+  'hotel room': '996311',
+  'room accommodation': '996311',
+  'restaurant service': '996331',
+  'takeaway food': '996331',
+  'internet service': '998422',
+  'courier service': '996812',
+  'accounting service': '998222',
+  'financial audit': '998221',
+  'rice': '1006',
+  'coffee beans': '0901',
+  't shirt': '6109',
+  'new tyre': '4011',
+};
+
 class GstRule {
   const GstRule(
     this.id,
@@ -371,6 +453,8 @@ class GstRule {
     this.restaurantPremises,
     this.compensationCessSource,
     this.userSupplied = false,
+    this.requiresContext = false,
+    this.specificity = 0,
   });
   final String id;
   final String description;
@@ -381,6 +465,8 @@ class GstRule {
   final RestaurantPremises? restaurantPremises;
   final String? compensationCessSource;
   final bool userSupplied;
+  final bool requiresContext;
+  final int specificity;
 }
 
 GstRule? referenceRateRule({
@@ -419,6 +505,69 @@ const _cess2025 =
     'https://egazette.gov.in/WriteReadData/2025/266219.pdf#page=33';
 const _cess2026 =
     'https://gstcouncil.gov.in/sites/default/files/2026-01/monthly_newsletter_december_2025_1_0.pdf#page=4';
+
+const _serviceScheduleSource =
+    'https://idtc-icai.s3.amazonaws.com/download/gstlaw/NOTIFICATION%20NO.%2011_2017-CENTRAL%20TAX%20%28RATE%291759323163.pdf';
+
+// Standard taxable entries in the consolidated 11/2017 service schedule.
+// Exemptions, reverse charge and special supplies require their own evidence.
+const _standardServiceEntries = <String, (String, String)>{
+  '9961': ('5', 'Wholesale commission or brokerage service'),
+  '9962': ('6', 'Retail trade service for a fee or commission'),
+  '9967': ('11', 'Ordinary transport support services'),
+  '9968': ('12', 'Taxable postal, courier or delivery service'),
+  '9969': (
+    '13',
+    'Taxable distribution service; qualifying utilities may be exempt',
+  ),
+  '9971': (
+    '15(vii)',
+    'Taxable financial or related residual service; insurance and exemptions require separate review',
+  ),
+  '9972': (
+    '16(iii)',
+    'Taxable real estate residual service; confirm rental and exemption conditions',
+  ),
+  '9973': (
+    '17(viii)',
+    'Taxable residual leasing or rental; some leases follow the rate of the underlying goods',
+  ),
+  '9981': ('19', 'Taxable research and development service'),
+  '9982': ('20', 'Taxable legal, accounting or auditing service'),
+  '9983': (
+    '21(ii)',
+    'Taxable residual professional or business service; special entries may apply',
+  ),
+  '9985': (
+    '23',
+    'Taxable ordinary business support service; tour operators and other exceptions require review',
+  ),
+  '9989': (
+    '27',
+    'Taxable residual manufacturing, publishing or materials recovery service',
+  ),
+  '9992': (
+    '30',
+    'Taxable education service; qualifying education may be exempt',
+  ),
+  '9993': (
+    '31',
+    'Taxable health or social care service; qualifying healthcare may be exempt',
+  ),
+  '9994': (
+    '32(ii)',
+    'Taxable residual waste or environmental service; specialised treatment can differ',
+  ),
+  '9995': ('33', 'Taxable membership organisation service'),
+  '9998': (
+    '36',
+    'Taxable domestic service; exempt supplies require separate review',
+  ),
+  '9999': (
+    '37',
+    'Taxable extraterritorial organisation service; applicability requires review',
+  ),
+};
 
 class GstCatalog {
   GstCatalog(this.codes, this.rates);
@@ -466,11 +615,167 @@ class GstCatalog {
         .toList();
   }
 
+  DateTime get reviewedThrough =>
+      DateTime.parse(rates['in_force_as_of'] as String);
+
+  List<GstCode> get categoryHeadings =>
+      codes.where((entry) => entry.code.length == 4).toList();
+
+  List<GstCode> get categoryRoots => codes
+      .where(
+        (entry) =>
+            entry.service ? entry.code.length == 4 : entry.code.length == 2,
+      )
+      .toList();
+
+  final _classificationCache = <String, List<ClassificationMatch>>{};
+
+  List<ClassificationMatch> classify(InvoiceLine line) {
+    final key = '${line.code}|${_classificationText(line.description)}';
+    return _classificationCache.putIfAbsent(key, () => _classify(line));
+  }
+
+  List<ClassificationMatch> _classify(InvoiceLine line) {
+    final printed = line.code.replaceAll(RegExp(r'\s+'), '');
+    if (printed.isNotEmpty) {
+      return codes
+          .where((entry) => entry.code == printed)
+          .map(
+            (entry) => (
+              category: entry,
+              evidence: 'Code read from the bill',
+              exact: true,
+            ),
+          )
+          .toList();
+    }
+    final query = _classificationText(line.description);
+    if (query.isEmpty) return [];
+    final alias = _categoryAliases[query];
+    if (alias != null) {
+      return codes
+          .where((entry) => entry.code == alias)
+          .map(
+            (entry) => (
+              category: entry,
+              evidence: 'Matched item description',
+              exact: false,
+            ),
+          )
+          .toList();
+    }
+    final exact = codes
+        .where(
+          (entry) =>
+              entry.code.length >= 4 &&
+              entry.label
+                  .split(' / ')
+                  .any((label) => _classificationText(label) == query),
+        )
+        .toList();
+    if (exact.isNotEmpty) {
+      return exact
+          .take(8)
+          .map(
+            (entry) => (
+              category: entry,
+              evidence: 'Catalog description match',
+              exact: false,
+            ),
+          )
+          .toList();
+    }
+    final words = query
+        .split(' ')
+        .where(
+          (word) =>
+              word.length > 2 &&
+              !const {
+                'the',
+                'and',
+                'for',
+                'with',
+                'service',
+                'services',
+                'product',
+                'products',
+              }.contains(word),
+        )
+        .toSet();
+    if (words.isEmpty) return [];
+    final candidates = <({GstCode entry, int score})>[];
+    for (final entry in codes) {
+      if (entry.code.length < 4) continue;
+      final label = _classificationText(entry.label);
+      final labelWords = label.split(' ').toSet();
+      if (!words.every(labelWords.contains)) continue;
+      final score =
+          words.length * 100 -
+          labelWords.length +
+          (label.startsWith(query) ? 30 : 0);
+      candidates.add((entry: entry, score: score));
+    }
+    candidates.sort((a, b) {
+      final score = b.score.compareTo(a.score);
+      return score == 0 ? a.entry.code.compareTo(b.entry.code) : score;
+    });
+    return candidates
+        .take(8)
+        .map(
+          (item) => (
+            category: item.entry,
+            evidence: 'Possible description match',
+            exact: false,
+          ),
+        )
+        .toList();
+  }
+
+  /// Select a rate only from code-specific entries. Keep competing rates
+  /// unresolved; the printed percentage is never evidence for classification.
+  GstRule? selectRule(InvoiceLine line, DateTime? date, InvoiceSplit split) {
+    if (line.code.isEmpty) return null;
+    var rules = rulesFor(
+      line.code,
+      date,
+      split == InvoiceSplit.unknown ? InvoiceSplit.intraState : split,
+      codeSpecificOnly: true,
+      roomValuePerDay: line.roomValuePerDay,
+    );
+    if (rules.length > 1) {
+      // A more specific tariff entry is eligible for automatic selection only
+      // when the description independently supports that code.
+      final match = classify(line.withCode(''));
+      final supported =
+          match.length == 1 &&
+          match.single.evidence != 'Possible description match' &&
+          line.code.startsWith(match.single.category.code);
+      if (supported) {
+        final highest = rules
+            .map((rule) => rule.specificity)
+            .reduce((a, b) => a > b ? a : b);
+        rules = rules.where((rule) => rule.specificity == highest).toList();
+      }
+    }
+    if (rules.length != 1 ||
+        rules.single.restaurantPremises != null ||
+        rules.single.requiresContext)
+      return null;
+    final rule = rules.single;
+    if (RegExp(
+      r'pre.packaged|labelled|provided that|subject to|excluding|other than|exceeding|not exceeding|value of supply',
+      caseSensitive: false,
+    ).hasMatch(rule.description))
+      return null;
+    return rule;
+  }
+
   List<GstRule> rulesFor(
     String rawCode,
     DateTime? date,
     InvoiceSplit split, {
     int? roomValuePerDay,
+    bool codeSpecificOnly = false,
   }) {
     if (date == null || split == InvoiceSplit.unknown) return [];
     final code = rawCode.replaceAll(' ', '');
@@ -551,12 +856,14 @@ class GstCatalog {
           split != InvoiceSplit.intraState) {
         return [];
       }
-      return const [
+      return [
         GstRule(
           '9963 entry 7(ii)',
-          'Restaurant service outside specified premises, subject to the supplier not taking input tax credit.',
+          'Restaurant service outside specified premises, ${restaurantCreditCondition(date)}.',
           500,
-          gstRateSchedule,
+          iso.compareTo('2026-11-01') >= 0
+              ? restaurantService2026
+              : gstRateSchedule,
           centralRate: 250,
           stateRate: 250,
           restaurantPremises: RestaurantPremises.outsideSpecified,
@@ -586,6 +893,107 @@ class GstCatalog {
           stateRate: 900,
         ),
       ];
+    }
+    if (service &&
+        code.length >= 4 &&
+        iso.compareTo('2025-09-22') >= 0 &&
+        iso.compareTo('2026-11-05') <= 0) {
+      final heading = code.substring(0, 4);
+      if (code == '997132' || code == '997133') {
+        return [
+          GstRule(
+            'Individual life/health insurance exemption',
+            'Qualifying individual life or health insurance policies; group insurance is different.',
+            0,
+            'https://www.gstcouncil.gov.in/sites/default/files/2025-09/faq_0.pdf',
+            centralRate: 0,
+            stateRate: 0,
+            requiresContext: true,
+          ),
+          GstRule(
+            'Taxable insurance residual',
+            'Insurance supply outside the individual policy exemption; confirm policy type.',
+            1800,
+            _serviceScheduleSource,
+            centralRate: 900,
+            stateRate: 900,
+            requiresContext: true,
+          ),
+        ];
+      }
+      if ((heading == '9968' && code != '996811' && code != '996812' ||
+              heading == '9966') &&
+          iso.compareTo('2026-11-01') >= 0) {
+        return [
+          const GstRule(
+            '06/2026 conditional merit rate',
+            'Eligible delivery through an e-commerce operator or eligible electric vehicle rental. Confirm the specific entry and credit conditions.',
+            500,
+            restaurantService2026,
+            centralRate: 250,
+            stateRate: 250,
+            requiresContext: true,
+          ),
+          const GstRule(
+            'Standard taxable service',
+            'Standard residual transport rental or delivery service; confirm applicable conditions.',
+            1800,
+            _serviceScheduleSource,
+            centralRate: 900,
+            stateRate: 900,
+            requiresContext: true,
+          ),
+        ];
+      }
+      final entry = _standardServiceEntries[heading];
+      if (entry != null) {
+        return [
+          GstRule(
+            '11/2017 entry ${entry.$1}',
+            entry.$2,
+            1800,
+            _serviceScheduleSource,
+            centralRate: 900,
+            stateRate: 900,
+            requiresContext: true,
+          ),
+        ];
+      }
+      if (heading == '9964' || heading == '9965') {
+        return [
+          GstRule(
+            'Transport merit rate',
+            'Eligible domestic passenger or goods transport with the applicable input-credit conditions.',
+            500,
+            _serviceScheduleSource,
+            centralRate: 250,
+            stateRate: 250,
+            requiresContext: true,
+          ),
+          GstRule(
+            'Transport standard rate',
+            'Eligible domestic transport at the standard rate; confirm mode, class and supplier option.',
+            1800,
+            _serviceScheduleSource,
+            centralRate: 900,
+            stateRate: 900,
+            requiresContext: true,
+          ),
+        ];
+      }
+      if (code.startsWith('99871')) {
+        return [
+          GstRule(
+            '11/2017 entry 25(ii)',
+            'Ordinary repair and maintenance; confirm special repair exclusions.',
+            1800,
+            _serviceScheduleSource,
+            centralRate: 900,
+            stateRate: 900,
+            requiresContext: true,
+          ),
+        ];
+      }
     }
     if (!codes.any((entry) => entry.code == code && !entry.service) ||
         code.length < 4) {
@@ -629,6 +1037,7 @@ class GstCatalog {
           }
         }
       }
+      if (codeSpecificOnly && row['any_chapter'] == true) continue;
       if (!applies ||
           (row['except'] as List).cast<String>().any(code.startsWith) ||
           (!prefixes.any(code.startsWith) && row['any_chapter'] != true)) {
@@ -665,6 +1074,7 @@ class GstCatalog {
           centralRate: ((row['cgst'] as num) * 100).round(),
           stateRate: ((row['sgst_utgst'] as num) * 100).round(),
           compensationCessSource: compensationCessSource,
+          specificity: specificity,
         ),
       ));
     }
@@ -687,11 +1097,7 @@ LineTaxResult checkInvoiceLine(
 ) {
   final value = line.value;
   final charged = line.charged;
-  if (rule == null ||
-      value == null ||
-      value <= 0 ||
-      charged == null ||
-      split == InvoiceSplit.unknown) {
+  if (rule == null || value == null || value <= 0 || charged == null) {
     return (
       verdict: TaxVerdict.needsReview,
       expected: null,
@@ -717,6 +1123,17 @@ LineTaxResult checkInvoiceLine(
   }
   final numerator = line.includesTax ? 10000 + rule.rate : 10000;
   int rounded(int rate) => (value * rate + numerator ~/ 2) ~/ numerator;
+  if (split == InvoiceSplit.unknown) {
+    final total = rounded(rule.rate);
+    final observed =
+        (charged * numerator - value * rule.rate).abs() < numerator * 2;
+    return (
+      verdict: TaxVerdict.needsReview,
+      expected: total,
+      detail:
+          '${observed ? 'Total GST is consistent with this rate within rounding.' : 'Total GST differs from this rate.'} The CGST/SGST or IGST split could not be confirmed.',
+    );
+  }
   final expected = split == InvoiceSplit.interState
       ? rounded(rule.rate)
       : rounded(rule.centralRate) + rounded(rule.stateRate);
