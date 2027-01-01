@@ -290,6 +290,31 @@ void main() {
     );
   });
 
+  test('every SAC heading has a dated rule candidate for review', () async {
+    final catalog = await GstCatalog.load();
+    final date = DateTime.utc(2026, 10, 31);
+    final headings = catalog.categoryRoots
+        .where((entry) => entry.service)
+        .toList();
+    expect(headings.length, 31);
+    for (final heading in headings) {
+      expect(
+        catalog.rulesFor(heading.code, date, InvoiceSplit.intraState),
+        isNotEmpty,
+        reason: heading.code,
+      );
+      expect(
+        catalog.selectRule(
+          InvoiceLine(code: heading.code),
+          date,
+          InvoiceSplit.intraState,
+        ),
+        isNull,
+        reason: heading.code,
+      );
+    }
+  });
+
   test('assists a single item with a separately printed code', () {
     final draft = readInvoice(
       'Item Qty Amount\nLaptop 1 1000.00\nHSN: 8471\nTotal 1000.00',

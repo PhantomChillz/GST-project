@@ -512,6 +512,38 @@ const _serviceScheduleSource =
 // Standard taxable entries in the consolidated 11/2017 service schedule.
 // Exemptions, reverse charge and special supplies require their own evidence.
 const _standardServiceEntries = <String, (String, String)>{
+  '9954': (
+    '3',
+    'Taxable residual construction service; land valuation and housing conditions require review',
+  ),
+  '9963': (
+    '7',
+    'Taxable residual accommodation or food service; restaurant, hotel and catering entries require review',
+  ),
+  '9966': (
+    '10(iii)',
+    'Taxable residual rental of transport with operator; mode and charging conditions require review',
+  ),
+  '9987': (
+    '25(ii)',
+    'Taxable residual maintenance, repair or installation; confirm exclusions',
+  ),
+  '9988': (
+    '26',
+    'Taxable residual manufacturing or job work on another person’s goods; product-specific rates require review',
+  ),
+  '9991': (
+    '29',
+    'Taxable public administration service; applicable government exemptions and reverse charge require review',
+  ),
+  '9996': (
+    '34(vi)',
+    'Taxable residual recreation, cultural or sporting service; admission and exemption conditions require review',
+  ),
+  '9997': (
+    '35(ii)',
+    'Taxable residual personal or miscellaneous service; confirm beauty or physical well-being exclusions',
+  ),
   '9961': ('5', 'Wholesale commission or brokerage service'),
   '9962': ('6', 'Retail trade service for a fee or commission'),
   '9967': ('11', 'Ordinary transport support services'),
@@ -537,6 +569,10 @@ const _standardServiceEntries = <String, (String, String)>{
   '9983': (
     '21(ii)',
     'Taxable residual professional or business service; special entries may apply',
+  ),
+  '9984': (
+    '22(ii)',
+    'Taxable residual telecommunications, broadcasting or information service; special entries require review',
   ),
   '9985': (
     '23',
@@ -899,6 +935,28 @@ class GstCatalog {
         iso.compareTo('2025-09-22') >= 0 &&
         iso.compareTo('2026-11-05') <= 0) {
       final heading = code.substring(0, 4);
+      if (heading == '9986') {
+        return const [
+          GstRule(
+            '11/2017 entry 24(i)',
+            'Eligible agricultural, forestry, fishing or animal husbandry support as defined in the entry.',
+            0,
+            _serviceScheduleSource,
+            centralRate: 0,
+            stateRate: 0,
+            requiresContext: true,
+          ),
+          GstRule(
+            '11/2017 entry 24(iii)',
+            'Taxable residual mining and utility support services; confirm the activity and exclusions.',
+            1800,
+            _serviceScheduleSource,
+            centralRate: 900,
+            stateRate: 900,
+            requiresContext: true,
+          ),
+        ];
+      }
       if (code == '997132' || code == '997133') {
         return [
           GstRule(
