@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: gst-check-backend
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: GSTIN_API_KEY
+        sync: false
+      - key: GST_PILOT_TOKEN
+        sync: false
