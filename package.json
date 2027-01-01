@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=/etc/secrets/gst-check.env server.js"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
