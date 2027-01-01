@@ -83,6 +83,16 @@ void main() {
     await tester.tap(find.text('Food at a restaurant or takeaway'));
     await tester.pumpAndSettle();
     expect(find.text('Restaurant and takeaway receipts'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('570.00'),
+      250,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     expect(find.text('570.00'), findsOneWidget);
   });
 
@@ -106,18 +116,15 @@ void main() {
     await tester.scrollUntilVisible(dropdown, 250, scrollable: scrollable);
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.text('Regular restaurant (outside specified premises)').last,
-    );
+    await tester.tap(find.text('No — regular restaurant or café').last);
     await tester.pumpAndSettle();
     final confirmation = find.byType(CheckboxListTile);
     await tester.scrollUntilVisible(confirmation, 150, scrollable: scrollable);
-    await tester.tap(confirmation);
     final check = find.text('Check tax');
     await tester.scrollUntilVisible(check, 150, scrollable: scrollable);
     await tester.tap(check);
     await tester.pumpAndSettle();
-    expect(find.text('Matches the selected GST rule'), findsOneWidget);
+    expect(find.text('GST amounts match'), findsOneWidget);
     expect(find.text('Sum of tax components · ₹28.50'), findsOneWidget);
   });
 }

@@ -54,12 +54,26 @@ void main() {
 
   test('reads split subtotal and separated tax amounts from receipt OCR', () {
     final receipt = readReceiptTax(
-      'Date: 15/08/24\nSub\nTotal 290.00\nCGST 2.5 %\n7.25\nSGST 2.5%\n7.25',
+      'Date: 15/08/24\nTotal Qty: 1 Sub\nTotal 290.00\nCGST 2.5 %\n7.25\nSGST 2.5%\n7.25',
     );
     expect(receipt.date, DateTime.utc(2024, 8, 15));
     expect(receipt.taxablePaise, 29000);
     expect(receipt.cgstPaise, 725);
     expect(receipt.stateGstPaise, 725);
+  });
+
+  test('reads merged OCR rows, broken decimals and split rate amounts', () {
+    final receipt = readReceiptTax(
+      'Date: 31-Dec-26\nTotal Qty 1  Sub Total Rs. 2697 CGST @ 2.5% Rs. 63 . 9\n'
+      'SGST @ 2.5\nRs. 63.9\nGrand Total Rs. 2825',
+    );
+    expect(receipt.date, DateTime.utc(2026, 12, 31));
+    expect(receipt.taxablePaise, 269700);
+    expect(receipt.cgstPaise, 6390);
+    expect(receipt.stateGstPaise, 6390);
+    expect(receipt.cgstRate, '2.5');
+    expect(receipt.stateGstRate, '2.5');
+    expect(receipt.summaryIssue, contains('full subtotal'));
   });
 
   test('extracts a wide multi-rate invoice summary beside other columns', () {
@@ -155,8 +169,9 @@ void main() {
         TaxVerdict.needsReview,
       );
       expect(check(confirmed: false).verdict, TaxVerdict.needsReview);
-      expect(check(date: '2025-03-31').verdict, TaxVerdict.needsReview);
-      expect(check(date: '2027-01-01').verdict, TaxVerdict.needsReview);
+      expect(check(date: '2025-03-31').verdict, TaxVerdict.matches);
+      expect(check(date: '2019-09-30').verdict, TaxVerdict.needsReview);
+      expect(check(date: '2027-01-01').verdict, TaxVerdict.matches);
       expect(check(date: '2026-02-30').verdict, TaxVerdict.needsReview);
       expect(check(taxablePaise: 0).verdict, TaxVerdict.needsReview);
       expect(check(cgst: null).verdict, TaxVerdict.needsReview);

@@ -44,7 +44,8 @@ Future<String> readPhoto(XFile file) async {
   } catch (error) {
     debugPrint('PaddleOCR image decoding failed: $error');
   }
-  if (findGstins(primary).isNotEmpty && hasTaxDetails(primary)) return primary;
+  if (findGstins(primary).isNotEmpty && hasCompleteTaxDetails(primary))
+    return primary;
 
   // Vision or ML Kit handles unsupported image formats and difficult crops.
   var best = primary;

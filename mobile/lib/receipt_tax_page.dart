@@ -23,7 +23,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
   final _cgstRate = TextEditingController();
   final _stateGstRate = TextEditingController();
   final _totalGst = TextEditingController();
-  final _resultKey = GlobalKey();
+  final _scroll = ScrollController();
   RestaurantPremises _premises = RestaurantPremises.unknown;
   RestaurantTaxResult? _result;
   String? _notice;
@@ -55,6 +55,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     ]) {
       field.dispose();
     }
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -69,7 +70,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     _totalGst.text = _amountText(draft.totalGstPaise);
     _usesUtgst = draft.usesUtgst;
     _premises = RestaurantPremises.unknown;
-    _confirmed = false;
+    _confirmed = draft.summaryIssue == null;
     _result = null;
     final found = [
       draft.date,
@@ -77,11 +78,12 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
       draft.cgstPaise,
       draft.stateGstPaise,
     ].where((value) => value != null).length;
+    if (found == 4) _result = _evaluate();
     _notice =
         draft.summaryIssue ??
         (found == 0
             ? 'No date or tax amounts could be read. Expand the detected text below, or enter the amounts from your bill.'
-            : 'Read $found of 4 required fields. Confirm the amounts below and fill any missing fields.');
+            : 'Read $found of 4 required fields. Review the amounts below.');
   }
 
   String _amountText(int? paise) =>
@@ -120,36 +122,36 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     }
   }
 
+  RestaurantTaxResult _evaluate() =>
+      _totalGst.text.trim().isNotEmpty && parsePaise(_totalGst.text) == null
+      ? const RestaurantTaxResult(
+          TaxVerdict.needsReview,
+          'Enter the printed GST total as an amount in rupees.',
+        )
+      : checkRestaurantTax(
+          date: parseInvoiceDate(_date.text),
+          taxablePaise: parsePaise(_taxable.text),
+          cgstPaise: parsePaise(_cgst.text),
+          stateGstPaise: parsePaise(_stateGst.text),
+          premises: _premises,
+          singleRestaurantService: _confirmed,
+          cgstRate: _cgstRate.text.trim().isEmpty ? null : _cgstRate.text,
+          stateGstRate: _stateGstRate.text.trim().isEmpty
+              ? null
+              : _stateGstRate.text,
+          usesUtgst: _usesUtgst,
+          printedTotalPaise: parsePaise(_totalGst.text),
+        );
+
   void _check() {
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(
-      () => _result =
-          _totalGst.text.trim().isNotEmpty && parsePaise(_totalGst.text) == null
-          ? const RestaurantTaxResult(
-              TaxVerdict.needsReview,
-              'Enter the printed GST total as an amount in rupees.',
-            )
-          : checkRestaurantTax(
-              date: parseInvoiceDate(_date.text),
-              taxablePaise: parsePaise(_taxable.text),
-              cgstPaise: parsePaise(_cgst.text),
-              stateGstPaise: parsePaise(_stateGst.text),
-              premises: _premises,
-              singleRestaurantService: _confirmed,
-              cgstRate: _cgstRate.text.trim().isEmpty ? null : _cgstRate.text,
-              stateGstRate: _stateGstRate.text.trim().isEmpty
-                  ? null
-                  : _stateGstRate.text,
-              usesUtgst: _usesUtgst,
-              printedTotalPaise: parsePaise(_totalGst.text),
-            ),
-    );
+    setState(() => _result = _evaluate());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final result = _resultKey.currentContext;
-      if (result != null) {
-        Scrollable.ensureVisible(
-          result,
+      if (_scroll.hasClients) {
+        _scroll.animateTo(
+          0,
           duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
         );
       }
     });
@@ -197,7 +199,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     final colors = Theme.of(context).colorScheme;
     final (title, icon, background) = switch (result.verdict) {
       TaxVerdict.matches => (
-        'Matches the selected GST rule',
+        'GST amounts match',
         Icons.check_circle_outline,
         colors.primaryContainer,
       ),
@@ -216,7 +218,6 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
     final charged = result.chargedPaise;
     final stateTax = _usesUtgst ? 'UTGST' : 'SGST';
     return Semantics(
-      key: _resultKey,
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -267,6 +268,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
             child: ListView(
+              controller: _scroll,
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               children: [
                 Text(
@@ -296,6 +298,10 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
                 if (_notice != null) ...[
                   const SizedBox(height: 8),
                   Text(_notice!),
+                ],
+                if (result != null) ...[
+                  const SizedBox(height: 16),
+                  _verdict(context, result),
                 ],
                 if (_readText != null)
                   ExpansionTile(
@@ -339,7 +345,7 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
                   isExpanded: true,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: 'Restaurant location type',
+                    labelText: 'Was this restaurant inside a hotel?',
                   ),
                   items: const [
                     DropdownMenuItem(
@@ -348,31 +354,29 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
                     ),
                     DropdownMenuItem(
                       value: RestaurantPremises.outsideSpecified,
-                      child: Text(
-                        'Regular restaurant (outside specified premises)',
-                      ),
+                      child: Text('No — regular restaurant or café'),
                     ),
                     DropdownMenuItem(
                       value: RestaurantPremises.specified,
-                      child: Text('At specified hotel premises'),
+                      child: Text('Hotel — confirmed special GST category'),
                     ),
                   ],
                   onChanged: _reading
                       ? null
                       : (value) => setState(() {
                           _premises = value ?? RestaurantPremises.unknown;
-                          _result = null;
+                          _result = _evaluate();
                         }),
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Some hotel restaurants fall under a different GST rule. If unsure, select Not sure.',
+                  'Regular restaurants generally charge 5%. A hotel restaurant may charge 18% based on its accommodation rates or GST declaration. If unsure, choose Not sure.',
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
                   title: const Text(
-                    'All these amounts belong to one restaurant bill.',
+                    'These amounts cover only restaurant food service.',
                   ),
                   value: _confirmed,
                   onChanged: _reading
@@ -387,10 +391,6 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
                   icon: const Icon(Icons.calculate_outlined),
                   label: const Text('Check tax'),
                 ),
-                if (result != null) ...[
-                  const SizedBox(height: 16),
-                  _verdict(context, result),
-                ],
                 ExpansionTile(
                   title: const Text('Official GST rules'),
                   children: [

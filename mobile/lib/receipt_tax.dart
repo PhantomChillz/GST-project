@@ -9,8 +9,7 @@ const specifiedPremisesNotification =
 const restaurantServiceCircular =
     'https://cbic-gst.gov.in/pdf/Circular-No-164-2021-GST.pdf';
 
-final _ruleStart = DateTime.utc(2025, 4, 1);
-final _ruleReviewedThrough = DateTime.utc(2026, 12, 31);
+final _ruleStart = DateTime.utc(2019, 10, 1);
 
 class ReceiptTaxDraft {
   const ReceiptTaxDraft({
@@ -73,18 +72,10 @@ RestaurantTaxResult checkRestaurantTax({
     chargedPaise: charged,
   );
 
-  if (!singleRestaurantService) {
-    return review(
-      'Confirm that the amounts cover only restaurant service in a single CGST and SGST or UTGST summary. Mixed receipts, packaged goods and IGST need separate review.',
-    );
-  }
-
   if (date == null) return review('Enter the invoice date as YYYY-MM-DD.');
   final day = DateTime.utc(date.year, date.month, date.day);
-  if (day.isBefore(_ruleStart) || day.isAfter(_ruleReviewedThrough)) {
-    return review(
-      'This rule set covers invoices from 1 April 2025 through 31 December 2026.',
-    );
+  if (day.isBefore(_ruleStart)) {
+    return review('This rule set applies from 1 October 2019.');
   }
   if (taxablePaise == null ||
       taxablePaise <= 0 ||
@@ -96,9 +87,29 @@ RestaurantTaxResult checkRestaurantTax({
       'Enter the taxable value before GST and the two tax amounts as printed on the bill.',
     );
   }
-  if (premises == RestaurantPremises.unknown) {
-    return review(
-      'Confirm whether the restaurant was at GST “specified premises” on the invoice date. The receipt alone may not show this.',
+  if (premises == RestaurantPremises.unknown || !singleRestaurantService) {
+    final standard = checkRestaurantTax(
+      date: date,
+      taxablePaise: taxablePaise,
+      cgstPaise: cgstPaise,
+      stateGstPaise: stateGstPaise,
+      premises: RestaurantPremises.outsideSpecified,
+      singleRestaurantService: true,
+      cgstRate: cgstRate,
+      stateGstRate: stateGstRate,
+      printedTotalPaise: printedTotalPaise,
+      usesUtgst: usesUtgst,
+    );
+    final hotel = (taxablePaise * 900 + 5000) ~/ 10000;
+    return RestaurantTaxResult(
+      TaxVerdict.needsReview,
+      'For a regular restaurant, the expected GST is 5% '
+      '(${formatPaise(standard.expectedComponentPaise!)} each): '
+      '${standard.verdict == TaxVerdict.matches ? 'amounts match' : 'amounts differ'}. '
+      'For a qualifying hotel restaurant, 18% would be '
+      '${formatPaise(hotel)} each. '
+      '${!singleRestaurantService ? 'Check whether the full subtotal is taxable restaurant service; other items may have different treatment.' : 'Select the restaurant type if you know it.'}',
+      chargedPaise: charged,
     );
   }
 
@@ -159,6 +170,13 @@ final _taxableLabel = RegExp(
   r'^(?:(?:NET\s+)?TAXABLE\s*(?:VALUE|AMOUNT|AMT|TOTAL)?|SUB\s*TOTAL)\s*[:#-]?\s*',
 );
 final _taxLabel = RegExp(r'^(CGST|SGST|UTGST)\b\s*');
+final _summaryLabels = RegExp(
+  r'\b(?:SUB\s*TOTAL|(?:NET\s+)?TAXABLE\s*(?:VALUE|AMOUNT|AMT|TOTAL)?|TOTAL GST|GST TOTAL|CGST|SGST|UTGST)\b',
+);
+final _currency = RegExp(r'(?:RS\.?|INR|₹)\s*(?=\d)');
+final _explicitRate = RegExp(
+  r'^\s*[@(]\s*(\d{1,2}(?:\.\d{1,2})?)\s*%?\s*\)?\s*[:=-]?\s*',
+);
 final _gstSummary = RegExp(r'\b(?:GST\s+SUMMARY|TAX\s+SUMMARY)\b');
 final _tableEnd = RegExp(
   r'^(?:NET\s+INVOICE|GRAND\s+TOTAL|ROUND|PAYMENT|DISCOUNT|TOTAL\s+PAYABLE)\b',
@@ -230,6 +248,23 @@ ReceiptTaxDraft readReceiptTax(String text) {
   for (final pass in text.toUpperCase().split('\f')) {
     final lines = pass
         .split('\n')
+        .expand((line) {
+          // OCR may merge side-by-side receipt labels into a single row.
+          final labels = _summaryLabels.allMatches(line).toList();
+          if (line.contains('OUTPUT ') ||
+              labels.isEmpty ||
+              !RegExp(r'\d').hasMatch(line)) {
+            return [line];
+          }
+          return [
+            if (labels.first.start > 0) line.substring(0, labels.first.start),
+            for (var i = 0; i < labels.length; i++)
+              line.substring(
+                labels[i].start,
+                i + 1 < labels.length ? labels[i + 1].start : line.length,
+              ),
+          ];
+        })
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty)
         .toList();
@@ -295,11 +330,14 @@ ReceiptTaxDraft readReceiptTax(String text) {
       issue = 'This receipt mentions IGST or cess. The restaurant check covers a single CGST and SGST or UTGST summary.';
     }
     for (var index = 0; index < lines.length; index++) {
-      var line = lines[index].replaceAll(RegExp(r'\s+%'), '%');
-      if (line == 'SUB' &&
+      var line = lines[index]
+          .replaceAll(_currency, '')
+          .replaceAll(RegExp(r'\s+%'), '%')
+          .replaceAll(RegExp(r'(?<=\d)\s*\.\s*(?=\d)'), '.');
+      if (RegExp(r'\bSUB$').hasMatch(line) &&
           index + 1 < lines.length &&
           lines[index + 1].startsWith('TOTAL')) {
-        line += ' ${lines[++index]}';
+        line = 'SUB ${lines[++index].replaceAll(_currency, '')}';
       }
       final label =
           _taxableLabel.firstMatch(line) ?? _totalGstLabel.firstMatch(line);
@@ -308,10 +346,19 @@ ReceiptTaxDraft readReceiptTax(String text) {
           (label != null && line.substring(label.end).trim().isEmpty ||
               component != null &&
                   !_tokens
-                      .allMatches(line.substring(component.end))
+                      .allMatches(
+                        line
+                            .substring(component.end)
+                            .replaceFirst(_explicitRate, ''),
+                      )
                       .any((match) => !match[0]!.endsWith('%')))) {
-        final next = lines[index + 1];
-        if (parsePaise(next) != null) line += ' ${lines[++index]}';
+        final next = lines[index + 1]
+            .replaceAll(_currency, '')
+            .replaceAll(RegExp(r'(?<=\d)\s*\.\s*(?=\d)'), '.');
+        if (parsePaise(next) != null) {
+          line += ' $next';
+          index++;
+        }
       }
       final totalLabel = _totalGstLabel.firstMatch(line);
       if (totalLabel != null) {
@@ -328,8 +375,13 @@ ReceiptTaxDraft readReceiptTax(String text) {
       }
       final tax = _taxLabel.firstMatch(line);
       if (tax == null) continue;
+      var suffix = line.substring(tax.end);
+      final explicitRate = _explicitRate.firstMatch(suffix);
+      if (explicitRate != null) {
+        suffix = '${explicitRate[1]}% ${suffix.substring(explicitRate.end)}';
+      }
       final parts = _tokens
-          .allMatches(line.substring(tax.end))
+          .allMatches(suffix)
           .map((match) => match[0]!)
           .toList();
       final amounts = parts.where((part) => !part.endsWith('%')).toList();

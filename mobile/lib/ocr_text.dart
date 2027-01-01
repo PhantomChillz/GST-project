@@ -12,6 +12,17 @@ bool hasTaxDetails(String text) {
       tax.stateGstPaise != null;
 }
 
+/// A registration match alone cannot establish that a receipt was fully read.
+bool hasCompleteTaxDetails(String text) {
+  final tax = readReceiptTax(text);
+  return tax.date != null &&
+      tax.taxablePaise != null &&
+      tax.cgstPaise != null &&
+      tax.stateGstPaise != null &&
+      tax.cgstRate != null &&
+      tax.stateGstRate != null;
+}
+
 /// Retain an independent OCR pass when it supplies a missing bill field.
 /// Downstream parsers compare passes and leave disagreements for review.
 bool addsBillDetails(String first, String second) {
