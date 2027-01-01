@@ -368,6 +368,186 @@ InvoiceDraft readInvoice(String text) {
   );
 }
 
+typedef RestaurantBillAssessment = ({
+  TaxVerdict verdict,
+  String title,
+  String explanation,
+  int? chargedPaise,
+  int? chargedRate,
+  int? expectedRate,
+});
+
+RestaurantPremises restaurantPremisesFromReceipt(String text) {
+  // Require a statement about the billed location. A hotel name or a GST
+  // percentage alone cannot establish which restaurant entry applies.
+  final standalone = RegExp(
+    r'^\s*(?:restaurant type\s*:\s*)?standalone restaurant\s*$',
+    caseSensitive: false,
+    multiLine: true,
+  ).hasMatch(text);
+  final specified = RegExp(
+    r'^\s*GST specified premises\s*:\s*yes\s*$',
+    caseSensitive: false,
+    multiLine: true,
+  ).hasMatch(text);
+  if (standalone == specified) return RestaurantPremises.unknown;
+  return standalone
+      ? RestaurantPremises.outsideSpecified
+      : RestaurantPremises.specified;
+}
+
+/// Check the amounts independently of the rate read by OCR.
+RestaurantBillAssessment assessRestaurantBill(
+  ReceiptTaxDraft bill,
+  List<InvoiceLine> items, {
+  RestaurantPremises premises = RestaurantPremises.unknown,
+}) {
+  final base = bill.taxablePaise;
+  final central = bill.cgstPaise;
+  final state = bill.stateGstPaise;
+  final charged = central == null || state == null
+      ? bill.igstPaise
+      : central + state;
+  RestaurantBillAssessment result(
+    String title,
+    String explanation, {
+    TaxVerdict verdict = TaxVerdict.needsReview,
+    int? chargedRate,
+    int? expectedRate,
+  }) => (
+    title: title,
+    explanation: explanation,
+    chargedPaise: charged,
+    verdict: verdict,
+    chargedRate: chargedRate,
+    expectedRate: expectedRate,
+  );
+
+  final issue = bill.summaryIssue;
+  if ((bill.igstPaise ?? 0) > 0 || (issue?.contains('IGST') ?? false)) {
+    return result(
+      'Check the GST split',
+      'The bill lists IGST. This restaurant check uses CGST plus SGST or UTGST. The itemised tax check can help with the IGST charge.',
+    );
+  }
+  if (base == null || base <= 0 || central == null || state == null) {
+    return result(
+      'Tax details are missing',
+      'Scan the full bill again with the subtotal and both GST lines visible.',
+    );
+  }
+  if (bill.date == null) {
+    return result(
+      'Bill date is unclear',
+      'Scan the bill with the date visible, or correct it in Bill details.',
+    );
+  }
+  if (bill.date!.isBefore(DateTime.utc(2019, 10, 1))) {
+    return result(
+      'Bill date is outside coverage',
+      'The restaurant check covers bills dated 1 October 2019 onward.',
+    );
+  }
+  if (issue != null &&
+      !issue.contains('full subtotal') &&
+      !issue.startsWith('The printed total GST differs')) {
+    return result(
+      'GST could not be confirmed',
+      'The bill has conflicting amounts or multiple tax types. The itemised breakdown can help explain the charge.',
+    );
+  }
+  if (bill.totalGstPaise != null && bill.totalGstPaise != charged) {
+    return result(
+      'GST totals don’t match',
+      'The GST lines add up to ${formatPaise(charged!)}. The bill lists ${formatPaise(bill.totalGstPaise!)} as total GST.',
+      verdict: TaxVerdict.mismatch,
+    );
+  }
+
+  bool matches(int amount, int rate) => [
+    central,
+    state,
+  ].every((tax) => (tax * 10000 - amount * rate).abs() < 10000);
+  if (matches(base, 250) || matches(base, 900)) {
+    final rate = matches(base, 250) ? 5 : 18;
+    final expected = switch (premises) {
+      RestaurantPremises.outsideSpecified => 5,
+      RestaurantPremises.specified => 18,
+      RestaurantPremises.unknown => null,
+    };
+    final printedRates = [bill.cgstRate, bill.stateGstRate].whereType<String>();
+    if (printedRates.any((value) => double.tryParse(value) != rate / 2)) {
+      return result(
+        'Printed rate is unclear',
+        'The amounts add up to $rate%. A clearer photo can confirm the percentage on the bill.',
+        chargedRate: rate,
+        expectedRate: expected,
+      );
+    }
+    if (expected != null && expected != rate) {
+      final expectedTax = ((base * expected * 50 + 5000) ~/ 10000) * 2;
+      return result(
+        'GST rate doesn’t match',
+        'Expected GST is ${formatPaise(expectedTax)}, split into ${formatPaise(expectedTax ~/ 2)} CGST and ${formatPaise(expectedTax ~/ 2)} ${bill.usesUtgst ? 'UTGST' : 'SGST'}.',
+        verdict: TaxVerdict.mismatch,
+        chargedRate: rate,
+        expectedRate: expected,
+      );
+    }
+    if (rate == 18 && expected == null) {
+      return result(
+        '18% GST charged',
+        'Standalone restaurants usually charge 5%. Some hotel restaurants charge 18%. This bill leaves the restaurant type unclear.',
+        chargedRate: rate,
+      );
+    }
+    return result(
+      'GST looks right',
+      expected == null ? 'The amount matches the usual 5% restaurant rate.' : 'The amount matches the rate for the restaurant type shown on the bill.',
+      verdict: TaxVerdict.matches,
+      chargedRate: rate,
+      expectedRate: expected ?? rate,
+    );
+  }
+
+  final expected = ((base * 250 + 5000) ~/ 10000) * 2;
+  final drinks = RegExp(
+    r'\b(?:soft\s*drinks?|soda|cola|beverages?)\b',
+    caseSensitive: false,
+  );
+  final drinkItems = items
+      .where((item) => drinks.hasMatch(item.description))
+      .toList();
+  if (drinkItems.isNotEmpty &&
+      items.every((item) => item.value != null) &&
+      items.fold<int>(0, (sum, item) => sum + item.value!) == base) {
+    final drinkTotal = drinkItems.fold<int>(
+      0,
+      (sum, item) => sum + item.value!,
+    );
+    final foodTotal = base - drinkTotal;
+    final expectedFoodTax = ((foodTotal * 250 + 5000) ~/ 10000) * 2;
+    // This is a possible explanation only. Some receipts print components
+    // rounded to one decimal, and an item name cannot establish its tax.
+    if (drinkTotal > 0 &&
+        foodTotal > 0 &&
+        [
+          central,
+          state,
+        ].every((tax) => (tax * 10000 - foodTotal * 250).abs() <= 50000)) {
+      return result(
+        'GST appears to cover the food',
+        '5% on the ${formatPaise(foodTotal)} of food comes to about ${formatPaise(expectedFoodTax)}, close to what you paid. The tax on the ${formatPaise(drinkTotal)} of drinks is unclear.',
+      );
+    }
+  }
+  return result(
+    'The bill leaves the GST unexplained',
+    'The bill charged ${formatPaise(charged!)} in GST. At the usual 5% restaurant rate, the whole subtotal would show about ${formatPaise(expected)} in GST. '
+        'The bill leaves it unclear which items were taxed.',
+  );
+}
+
 /// Identify restaurant-service receipts from the printed service code or
 /// merchant/food descriptions. The tax percentage is deliberately excluded.
 bool isRestaurantReceipt(String text) {

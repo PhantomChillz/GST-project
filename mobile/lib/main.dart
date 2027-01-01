@@ -443,8 +443,8 @@ class _HomeState extends State<_Home> {
 
   Widget _taxPanel() {
     final text = _receiptText ?? '';
-    final tax = readReceiptTax(text);
     final invoice = readInvoice(text);
+    final tax = invoice.summary;
     final total =
         tax.totalGstPaise ??
         (tax.cgstPaise != null && tax.stateGstPaise != null
@@ -485,17 +485,12 @@ class _HomeState extends State<_Home> {
               ),
             if (invoice.lines.isNotEmpty)
               Text('${invoice.lines.length} item(s) read'),
-            const SizedBox(height: 6),
-            const Text(
-              'Review these details to check whether the tax was correct.',
-            ),
           ],
-          if (tax.summaryIssue != null) Text(tax.summaryIssue!),
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: _busy ? null : _openTaxCheck,
             icon: const Icon(Icons.calculate_outlined),
-            label: const Text('Review tax on this bill'),
+            label: const Text('Check the tax on this bill'),
           ),
           ExpansionTile(
             title: const Text('Text read from the bill'),

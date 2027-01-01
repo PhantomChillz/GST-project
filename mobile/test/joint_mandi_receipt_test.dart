@@ -35,6 +35,16 @@ void main() {
     expect(draft.stateGstRate, '2.5');
     expect(draft.summaryIssue, contains('full subtotal'));
   });
+  test('explains the likely food-only calculation even if OCR reads 2.58%', () {
+    final invoice = readInvoice(text.replaceAll('2.5%', '2.58%'));
+    final result = assessRestaurantBill(invoice.summary, invoice.lines);
+    expect(result.title, 'GST appears to cover the food');
+    expect(result.chargedPaise, 12780);
+    expect(result.explanation, contains('₹2557.00'));
+    expect(result.explanation, contains('₹140.00'));
+    final withoutItems = assessRestaurantBill(invoice.summary, []);
+    expect(withoutItems.title, 'The bill leaves the GST unexplained');
+  });
   test('Joint Al Mandi item table reads printed names, quantities and line amounts', () {
     final draft = readInvoice(text);
     expect(draft.lines.map((line) => line.description), [

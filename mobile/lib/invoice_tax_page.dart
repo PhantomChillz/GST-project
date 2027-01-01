@@ -310,9 +310,36 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
               Text('CGST · ${formatPaise(line.central!)}'),
             if (line.state != null)
               Text('SGST/UTGST · ${formatPaise(line.state!)}'),
+            if (line.integrated != null)
+              Text('IGST · ${formatPaise(line.integrated!)}'),
             if (line.printedRate != null)
               Text('Rate printed on bill · ${_number(line.printedRate)}%'),
-            Text(title, style: Theme.of(context).textTheme.labelLarge),
+            Row(
+              children: [
+                Icon(
+                  switch (result.verdict) {
+                    TaxVerdict.matches => Icons.check_circle,
+                    TaxVerdict.mismatch => Icons.cancel,
+                    TaxVerdict.needsReview => Icons.info_outline,
+                  },
+                  size: 32,
+                  color: switch (result.verdict) {
+                    TaxVerdict.matches => const Color(0xff09613c),
+                    TaxVerdict.mismatch => Theme.of(context).colorScheme.error,
+                    TaxVerdict.needsReview => Theme.of(
+                      context,
+                    ).colorScheme.onSurfaceVariant,
+                  },
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ],
+            ),
             if (choice == null && rateCandidates.isNotEmpty) ...[
               Text(
                 '${historical ? 'Last reviewed reference rates' : 'Catalog GST rates'} · ${rateCandidates.map((rate) => '${_number(rate)}%').join(' / ')}',
@@ -445,6 +472,8 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
                               ),
                             if (summary.cgstPaise != null)
                               Text('CGST · ${formatPaise(summary.cgstPaise!)}'),
+                            if (summary.igstPaise case final igst?)
+                              Text('IGST · ${formatPaise(igst)}'),
                             if (summary.stateGstPaise != null)
                               Text(
                                 '${summary.usesUtgst ? 'UTGST' : 'SGST'} · ${formatPaise(summary.stateGstPaise!)}',

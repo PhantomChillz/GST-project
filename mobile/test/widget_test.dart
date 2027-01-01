@@ -75,11 +75,13 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('GST read: ₹28.50'), findsOneWidget);
-    final entry = find.text('Review tax on this bill');
+    final entry = find.text('Check the tax on this bill');
     await tester.ensureVisible(entry);
     await tester.tap(entry);
     await tester.pumpAndSettle();
-    expect(find.text('Restaurant and takeaway receipts'), findsOneWidget);
+    expect(find.byType(ReceiptTaxPage), findsOneWidget);
+    await tester.tap(find.text('Bill details'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('570.00'),
       250,
@@ -93,6 +95,43 @@ void main() {
     expect(find.text('570.00'), findsOneWidget);
   });
 
+  testWidgets(
+    'shows rate mismatch and components for a stated standalone restaurant',
+    (tester) async {
+      const amounts =
+          'Invoice date: 2026-12-31\nTaxable value: 100.00\n'
+          'CGST 9% 9.00\nSGST 9% 9.00';
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ReceiptTaxPage(
+            receiptText: 'Restaurant type: standalone restaurant\n$amounts',
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.cancel), findsOneWidget);
+      expect(find.text('Charged 18% · Expected 5%'), findsOneWidget);
+      expect(find.text('CGST ₹9.00'), findsOneWidget);
+      expect(find.text('SGST ₹9.00'), findsOneWidget);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ReceiptTaxPage(key: ValueKey('unknown'), receiptText: amounts),
+        ),
+      );
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+      expect(find.byIcon(Icons.cancel), findsNothing);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: ReceiptTaxPage(
+            key: ValueKey('igst'),
+            receiptText: 'Invoice date: 2026-12-31\nTaxable value: 100.00\nIGST 18% 18.00',
+          ),
+        ),
+      );
+      expect(find.text('IGST ₹18.00'), findsOneWidget);
+      expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    },
+  );
+
   testWidgets('checks the receipt fields reused from OCR', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -103,27 +142,8 @@ void main() {
         ),
       ),
     );
-    final scrollable = find
-        .descendant(
-          of: find.byType(ListView),
-          matching: find.byType(Scrollable),
-        )
-        .first;
-    final refine = find.text('Refine this check (optional)');
-    await tester.scrollUntilVisible(refine, 250, scrollable: scrollable);
-    await tester.tap(refine);
-    await tester.pumpAndSettle();
-    final standalone = find.text('Standalone restaurant or café');
-    await tester.scrollUntilVisible(standalone, 150, scrollable: scrollable);
-    await tester.tap(standalone);
-    await tester.pumpAndSettle();
-    final confirmation = find.byType(CheckboxListTile);
-    await tester.scrollUntilVisible(confirmation, 150, scrollable: scrollable);
-    final check = find.text('Check tax');
-    await tester.scrollUntilVisible(check, 150, scrollable: scrollable);
-    await tester.tap(check);
-    await tester.pumpAndSettle();
-    expect(find.text('GST amounts match'), findsOneWidget);
-    expect(find.text('Sum of tax components · ₹28.50'), findsOneWidget);
+    expect(find.text('GST looks right'), findsOneWidget);
+    expect(find.text('GST charged · ₹28.50'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 }

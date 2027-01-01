@@ -23,6 +23,7 @@ class ReceiptTaxDraft {
     this.taxablePaise,
     this.cgstPaise,
     this.stateGstPaise,
+    this.igstPaise,
     this.totalGstPaise,
     this.cgstRate,
     this.stateGstRate,
@@ -34,6 +35,7 @@ class ReceiptTaxDraft {
   final int? taxablePaise;
   final int? cgstPaise;
   final int? stateGstPaise;
+  final int? igstPaise;
   final int? totalGstPaise;
   final String? cgstRate;
   final String? stateGstRate;
@@ -175,9 +177,9 @@ final _outputTax = RegExp(
 final _taxableLabel = RegExp(
   r'^(?:(?:NET\s+)?TAXABLE\s*(?:VALUE|AMOUNT|AMT|TOTAL)?|SUB\s*TOTAL)\s*[:#-]?\s*',
 );
-final _taxLabel = RegExp(r'^(CGST|SGST|UTGST)\b\s*');
+final _taxLabel = RegExp(r'^(CGST|SGST|UTGST|IGST)\b\s*');
 final _summaryLabels = RegExp(
-  r'\b(?:SUB\s*TOTAL|(?:NET\s+)?TAXABLE\s*(?:VALUE|AMOUNT|AMT|TOTAL)?|TOTAL GST|GST TOTAL|CGST|SGST|UTGST)\b',
+  r'\b(?:SUB\s*TOTAL|(?:NET\s+)?TAXABLE\s*(?:VALUE|AMOUNT|AMT|TOTAL)?|TOTAL GST|GST TOTAL|CGST|SGST|UTGST|IGST)\b',
 );
 final _currency = RegExp(r'(?:RS\.?|INR|₹)\s*(?=\d)');
 final _explicitRate = RegExp(
@@ -243,6 +245,7 @@ ReceiptTaxDraft readReceiptTax(String text) {
   final taxable = <int>{};
   final subtotals = <int>{};
   final central = <int>{};
+  final integrated = <int>{};
   final state = <int>{};
   final totals = <int>{};
   final centralRates = <String>{};
@@ -395,6 +398,10 @@ ReceiptTaxDraft readReceiptTax(String text) {
       if (amounts.length != 1 || rates.length > 1) continue;
       final amount = parsePaise(amounts.single);
       if (amount == null) continue;
+      if (tax[1] == 'IGST') {
+        integrated.add(amount);
+        continue;
+      }
       final isCentral = tax[1] == 'CGST';
       (isCentral ? central : state).add(amount);
       if (rates.isNotEmpty) {
@@ -502,6 +509,7 @@ ReceiptTaxDraft readReceiptTax(String text) {
     taxablePaise: _single(taxable),
     cgstPaise: _single(central),
     stateGstPaise: _single(state),
+    igstPaise: _single(integrated),
     totalGstPaise: _single(totals),
     cgstRate: _single(centralRates),
     stateGstRate: _single(stateRates),

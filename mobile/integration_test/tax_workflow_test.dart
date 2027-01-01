@@ -28,10 +28,10 @@ void main() {
     await tester.tap(alternative);
     await tester.pumpAndSettle();
     expect(find.byType(ReceiptTaxPage), findsOneWidget);
-    expect(find.text('Amount before GST · ₹570.00'), findsOneWidget);
-    expect(find.textContaining('CGST charged · ₹14.25'), findsOneWidget);
-    expect(find.textContaining('SGST charged · ₹14.25'), findsOneWidget);
-    expect(find.text('Sum of tax components · ₹28.50'), findsOneWidget);
+    expect(find.text('GST looks right'), findsOneWidget);
+    expect(find.text('GST charged · ₹28.50'), findsOneWidget);
+    await tester.tap(find.text('Bill details'));
+    await tester.pumpAndSettle();
     final scrollable = find
         .descendant(
           of: find.byType(ListView),
