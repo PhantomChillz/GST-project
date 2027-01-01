@@ -1,0 +1,362 @@
+{
+  "synthetic": {
+    "paddle": {
+      "groups": {
+        "all": {
+          "samples": 48,
+          "seller_detected": 45,
+          "seller_only": 6,
+          "wrong_automatic_candidate": 2,
+          "unlabelled_candidates": 0
+        },
+        "classic": {
+          "samples": 12,
+          "seller_detected": 12,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "clean": {
+          "samples": 16,
+          "seller_detected": 16,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 16,
+          "seller_detected": 14,
+          "seller_only": 3,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "scan": {
+          "samples": 16,
+          "seller_detected": 15,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "handwritten": {
+          "samples": 12,
+          "seller_detected": 12,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "minimal": {
+          "samples": 12,
+          "seller_detected": 11,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "thermal": {
+          "samples": 12,
+          "seller_detected": 10,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 1276,
+      "nearest_raw_token_character_accuracy": 0.9791666666666666
+    },
+    "vision": {
+      "groups": {
+        "all": {
+          "samples": 48,
+          "seller_detected": 35,
+          "seller_only": 5,
+          "wrong_automatic_candidate": 10,
+          "unlabelled_candidates": 0
+        },
+        "classic": {
+          "samples": 12,
+          "seller_detected": 8,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 3,
+          "unlabelled_candidates": 0
+        },
+        "clean": {
+          "samples": 16,
+          "seller_detected": 15,
+          "seller_only": 3,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 16,
+          "seller_detected": 6,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 7,
+          "unlabelled_candidates": 0
+        },
+        "scan": {
+          "samples": 16,
+          "seller_detected": 14,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 2,
+          "unlabelled_candidates": 0
+        },
+        "handwritten": {
+          "samples": 12,
+          "seller_detected": 12,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "minimal": {
+          "samples": 12,
+          "seller_detected": 9,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 3,
+          "unlabelled_candidates": 0
+        },
+        "thermal": {
+          "samples": 12,
+          "seller_detected": 6,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 4,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 140,
+      "nearest_raw_token_character_accuracy": 0.975
+    },
+    "tesseract": {
+      "groups": {
+        "all": {
+          "samples": 48,
+          "seller_detected": 29,
+          "seller_only": 13,
+          "wrong_automatic_candidate": 6,
+          "unlabelled_candidates": 0
+        },
+        "classic": {
+          "samples": 12,
+          "seller_detected": 8,
+          "seller_only": 3,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "clean": {
+          "samples": 16,
+          "seller_detected": 14,
+          "seller_only": 5,
+          "wrong_automatic_candidate": 2,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 16,
+          "seller_detected": 4,
+          "seller_only": 3,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "scan": {
+          "samples": 16,
+          "seller_detected": 11,
+          "seller_only": 5,
+          "wrong_automatic_candidate": 3,
+          "unlabelled_candidates": 0
+        },
+        "handwritten": {
+          "samples": 12,
+          "seller_detected": 8,
+          "seller_only": 4,
+          "wrong_automatic_candidate": 2,
+          "unlabelled_candidates": 0
+        },
+        "minimal": {
+          "samples": 12,
+          "seller_detected": 6,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 2,
+          "unlabelled_candidates": 0
+        },
+        "thermal": {
+          "samples": 12,
+          "seller_detected": 7,
+          "seller_only": 4,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 1226,
+      "nearest_raw_token_character_accuracy": 0.8555555555555556
+    },
+    "combined": {
+      "groups": {
+        "all": {
+          "samples": 48,
+          "seller_detected": 45,
+          "seller_only": 3,
+          "wrong_automatic_candidate": 2,
+          "unlabelled_candidates": 0
+        },
+        "classic": {
+          "samples": 12,
+          "seller_detected": 12,
+          "seller_only": 2,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "clean": {
+          "samples": 16,
+          "seller_detected": 16,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 16,
+          "seller_detected": 14,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "scan": {
+          "samples": 16,
+          "seller_detected": 15,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "handwritten": {
+          "samples": 12,
+          "seller_detected": 12,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "minimal": {
+          "samples": 12,
+          "seller_detected": 11,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "thermal": {
+          "samples": 12,
+          "seller_detected": 10,
+          "seller_only": 1,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 1424,
+      "nearest_raw_token_character_accuracy": 0.9930555555555556
+    }
+  },
+  "real": {
+    "paddle": {
+      "groups": {
+        "all": {
+          "samples": 5,
+          "seller_detected": 4,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "real-grocery": {
+          "samples": 5,
+          "seller_detected": 4,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 5,
+          "seller_detected": 4,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 5193,
+      "nearest_raw_token_character_accuracy": 0.88
+    },
+    "vision": {
+      "groups": {
+        "all": {
+          "samples": 5,
+          "seller_detected": 3,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "real-grocery": {
+          "samples": 5,
+          "seller_detected": 3,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 5,
+          "seller_detected": 3,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 731,
+      "nearest_raw_token_character_accuracy": 0.8933333333333333
+    },
+    "tesseract": {
+      "groups": {
+        "all": {
+          "samples": 5,
+          "seller_detected": 0,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "real-grocery": {
+          "samples": 5,
+          "seller_detected": 0,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 5,
+          "seller_detected": 0,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 0,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 8533,
+      "nearest_raw_token_character_accuracy": 0.12
+    },
+    "combined": {
+      "groups": {
+        "all": {
+          "samples": 5,
+          "seller_detected": 4,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "real-grocery": {
+          "samples": 5,
+          "seller_detected": 4,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        },
+        "photo": {
+          "samples": 5,
+          "seller_detected": 4,
+          "seller_only": 0,
+          "wrong_automatic_candidate": 1,
+          "unlabelled_candidates": 0
+        }
+      },
+      "median_ms": 6109,
+      "nearest_raw_token_character_accuracy": 0.9866666666666667
+    }
+  }
+}

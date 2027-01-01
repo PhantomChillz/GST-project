@@ -6,6 +6,14 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /healthz
+    buildFilter:
+      paths:
+        - server.js
+        - registry.js
+        - public/**
+        - package.json
+        - package-lock.json
+        - render.yaml
     envVars:
       - key: HOST
         value: 0.0.0.0

@@ -1,0 +1,434 @@
+[
+  {
+    "id": "syn_0_00000",
+    "image": "syn_0_00000.img",
+    "layout": "classic",
+    "level": "clean",
+    "expected": "36GUOCL7121F4Z2",
+    "buyer": "07JFBCP2449Q1ZF",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00102",
+    "image": "syn_0_00102.img",
+    "layout": "classic",
+    "level": "clean",
+    "expected": "27SOWCZ7572W1Z4",
+    "buyer": "27QBZFI7346V1ZB",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00314",
+    "image": "syn_0_00314.img",
+    "layout": "classic",
+    "level": "clean",
+    "expected": "33BEWCM6419C2Z2",
+    "buyer": "24ROOFA1995N4ZI",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00560",
+    "image": "syn_0_00560.img",
+    "layout": "classic",
+    "level": "clean",
+    "expected": "27IGJPK0640T1ZN",
+    "buyer": "27MFQFS9826I1ZR",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00064",
+    "image": "syn_0_00064.img",
+    "layout": "classic",
+    "level": "photo",
+    "expected": "07CWNCU2276O1Z9",
+    "buyer": null,
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00115",
+    "image": "syn_0_00115.img",
+    "layout": "classic",
+    "level": "photo",
+    "expected": "07OAGFB4385Q1ZG",
+    "buyer": "07JLKCC8397Z9ZX",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00126",
+    "image": "syn_0_00126.img",
+    "layout": "classic",
+    "level": "photo",
+    "expected": "09OGKPS2058U2ZV",
+    "buyer": "09IWVCV5093R1ZF",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00401",
+    "image": "syn_0_00401.img",
+    "layout": "classic",
+    "level": "photo",
+    "expected": "27YEDCI6984B1ZK",
+    "buyer": "27XAQCV2480A2ZL",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00250",
+    "image": "syn_0_00250.img",
+    "layout": "classic",
+    "level": "scan",
+    "expected": "24MACCC2227C2Z2",
+    "buyer": "19SWWPF2481M2Z7",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00351",
+    "image": "syn_0_00351.img",
+    "layout": "classic",
+    "level": "scan",
+    "expected": "19JRSFG3108Z4ZW",
+    "buyer": "19NNEPB7925A2ZY",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00414",
+    "image": "syn_0_00414.img",
+    "layout": "classic",
+    "level": "scan",
+    "expected": "27UVMFG7764K4ZU",
+    "buyer": "27SPPFT3787K1ZW",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00524",
+    "image": "syn_0_00524.img",
+    "layout": "classic",
+    "level": "scan",
+    "expected": "32IRLFD3352R1ZW",
+    "buyer": "27CSSFH6975O1Z3",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00164",
+    "image": "syn_0_00164.img",
+    "layout": "handwritten",
+    "level": "clean",
+    "expected": "09MHIFM9174R2ZF",
+    "buyer": "09RCNCF3508X9ZR",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00537",
+    "image": "syn_0_00537.img",
+    "layout": "handwritten",
+    "level": "clean",
+    "expected": "07WVFFW4725P1ZR",
+    "buyer": "29ELVFC8127E3Z8",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00581",
+    "image": "syn_0_00581.img",
+    "layout": "handwritten",
+    "level": "clean",
+    "expected": "32MFCFW4234Z1ZS",
+    "buyer": "08CUECV4221X4Z9",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00827",
+    "image": "syn_0_00827.img",
+    "layout": "handwritten",
+    "level": "clean",
+    "expected": "09LPLFK1385I3ZQ",
+    "buyer": "09FHWCW6482Q1ZA",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00059",
+    "image": "syn_0_00059.img",
+    "layout": "handwritten",
+    "level": "photo",
+    "expected": "32KFJCH6586Y3ZP",
+    "buyer": "27ZNSFN7367U2ZB",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00074",
+    "image": "syn_0_00074.img",
+    "layout": "handwritten",
+    "level": "photo",
+    "expected": "33GTZCX8876R1ZD",
+    "buyer": "33LWSPH4936F4ZZ",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00127",
+    "image": "syn_0_00127.img",
+    "layout": "handwritten",
+    "level": "photo",
+    "expected": "27NPXCH3601W1ZA",
+    "buyer": "19TWRFL4504T4ZI",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00253",
+    "image": "syn_0_00253.img",
+    "layout": "handwritten",
+    "level": "photo",
+    "expected": "08SVXCP9429K3ZL",
+    "buyer": "08PLZCC2432E3ZF",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00147",
+    "image": "syn_0_00147.img",
+    "layout": "handwritten",
+    "level": "scan",
+    "expected": "27HCWFK7461H4Z9",
+    "buyer": "36RCFCI4457R9Z1",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_01061",
+    "image": "syn_0_01061.img",
+    "layout": "handwritten",
+    "level": "scan",
+    "expected": "07ELAFF8827P3Z2",
+    "buyer": "36WFPFU8495K1Z6",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_01116",
+    "image": "syn_0_01116.img",
+    "layout": "handwritten",
+    "level": "scan",
+    "expected": "32LYDCV1868L9Z6",
+    "buyer": "07IYYFN6427Y2Z3",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_01442",
+    "image": "syn_0_01442.img",
+    "layout": "handwritten",
+    "level": "scan",
+    "expected": "33AAKCQ0751S4ZT",
+    "buyer": "33ZUUPT2444U1ZS",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00160",
+    "image": "syn_0_00160.img",
+    "layout": "minimal",
+    "level": "clean",
+    "expected": "19GNDFN3422W1ZN",
+    "buyer": "33CKFCE3287T4Z8",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00187",
+    "image": "syn_0_00187.img",
+    "layout": "minimal",
+    "level": "clean",
+    "expected": "33CIFPD6719T9ZI",
+    "buyer": "33LLAFE2257F4ZX",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00586",
+    "image": "syn_0_00586.img",
+    "layout": "minimal",
+    "level": "clean",
+    "expected": "08RBBPH8108M4ZZ",
+    "buyer": "09XAHCX7876R9Z2",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00782",
+    "image": "syn_0_00782.img",
+    "layout": "minimal",
+    "level": "clean",
+    "expected": "29VZOPE5289E9Z4",
+    "buyer": "29NOQCA9196V3ZS",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00008",
+    "image": "syn_0_00008.img",
+    "layout": "minimal",
+    "level": "photo",
+    "expected": "19KZYCG1000W1Z1",
+    "buyer": "27IAVCX4837X1ZE",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00085",
+    "image": "syn_0_00085.img",
+    "layout": "minimal",
+    "level": "photo",
+    "expected": "29WSWFZ1708O2ZF",
+    "buyer": "29NOAFH3663K1ZZ",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00383",
+    "image": "syn_0_00383.img",
+    "layout": "minimal",
+    "level": "photo",
+    "expected": "24DFGPU6811B9ZD",
+    "buyer": "24NALCW9343X2ZM",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00431",
+    "image": "syn_0_00431.img",
+    "layout": "minimal",
+    "level": "photo",
+    "expected": "27FNCCS4700K1ZI",
+    "buyer": "27EQJCA2412E1Z4",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00013",
+    "image": "syn_0_00013.img",
+    "layout": "minimal",
+    "level": "scan",
+    "expected": "33HSPCS0751U1ZD",
+    "buyer": "24WDOFK9634M3ZT",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00024",
+    "image": "syn_0_00024.img",
+    "layout": "minimal",
+    "level": "scan",
+    "expected": "27PXMFW3368K3ZO",
+    "buyer": "27VBHCK1536B4Z6",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00131",
+    "image": "syn_0_00131.img",
+    "layout": "minimal",
+    "level": "scan",
+    "expected": "24DAZCS5734I2ZL",
+    "buyer": "24VQJFU8995N3ZI",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00239",
+    "image": "syn_0_00239.img",
+    "layout": "minimal",
+    "level": "scan",
+    "expected": "09AEVCT6110N1ZE",
+    "buyer": "07SXCCA1145O4ZT",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00040",
+    "image": "syn_0_00040.img",
+    "layout": "thermal",
+    "level": "clean",
+    "expected": "29MHUCQ6090E3Z0",
+    "buyer": "29HBQPI4799P2Z4",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00182",
+    "image": "syn_0_00182.img",
+    "layout": "thermal",
+    "level": "clean",
+    "expected": "24NRACB5118X1ZV",
+    "buyer": "24RLECP5525S3ZQ",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00465",
+    "image": "syn_0_00465.img",
+    "layout": "thermal",
+    "level": "clean",
+    "expected": "09IIUCG3462U4ZL",
+    "buyer": "09WOGFA7238G1ZZ",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00796",
+    "image": "syn_0_00796.img",
+    "layout": "thermal",
+    "level": "clean",
+    "expected": "33RCQCK5003V3Z8",
+    "buyer": null,
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00034",
+    "image": "syn_0_00034.img",
+    "layout": "thermal",
+    "level": "photo",
+    "expected": "29NELPX1776G2ZE",
+    "buyer": "29SWMFO0485Q9ZD",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00333",
+    "image": "syn_0_00333.img",
+    "layout": "thermal",
+    "level": "photo",
+    "expected": "08YTYFP5588R1ZW",
+    "buyer": "08HVSFB5885Z9Z5",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00344",
+    "image": "syn_0_00344.img",
+    "layout": "thermal",
+    "level": "photo",
+    "expected": "24GTLCJ9157N9ZC",
+    "buyer": "33TAECL6888I2ZH",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00391",
+    "image": "syn_0_00391.img",
+    "layout": "thermal",
+    "level": "photo",
+    "expected": "27CKQCD2290V1ZX",
+    "buyer": "27YBQCP9878M9Z4",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00286",
+    "image": "syn_0_00286.img",
+    "layout": "thermal",
+    "level": "scan",
+    "expected": "33OTQFJ3983I4ZB",
+    "buyer": "09GEDFX5199B1ZI",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00492",
+    "image": "syn_0_00492.img",
+    "layout": "thermal",
+    "level": "scan",
+    "expected": "32ATBCC0005V1ZP",
+    "buyer": "32LCTFM6891G9Z4",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00756",
+    "image": "syn_0_00756.img",
+    "layout": "thermal",
+    "level": "scan",
+    "expected": "07FBTFP2703A1ZB",
+    "buyer": "07ECGPV8274X2ZY",
+    "source": "Divya52/indian-gst-invoices"
+  },
+  {
+    "id": "syn_0_00791",
+    "image": "syn_0_00791.img",
+    "layout": "thermal",
+    "level": "scan",
+    "expected": "36GNRCP0306Z1ZI",
+    "buyer": "27DRMPC7304K4ZI",
+    "source": "Divya52/indian-gst-invoices"
+  }
+]

@@ -1,0 +1,1692 @@
+[
+  {
+    "id": "20251117_234133",
+    "image": "20251117_234133.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234149",
+    "image": "20251117_234149.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234224",
+    "image": "20251117_234224.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "expected": "19AHXPG3761A1Z7",
+    "buyer": "19CPQPS9464F1ZX",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234231",
+    "image": "20251117_234231.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "expected": "19AHXPG3761A1Z7",
+    "buyer": "19CPQPS9464F1ZX",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234309",
+    "image": "20251117_234309.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "expected": "19AACCB4807F1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234324",
+    "image": "20251117_234324.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_234337",
+    "image": "20251117_234337.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AACCB4807F1ZV",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234343",
+    "image": "20251117_234343.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AACCB4807F1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234429",
+    "image": "20251117_234429.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234437",
+    "image": "20251117_234437.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234447",
+    "image": "20251117_234447.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234455",
+    "image": "20251117_234455.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234508",
+    "image": "20251117_234508.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234533",
+    "image": "20251117_234533.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_234538",
+    "image": "20251117_234538.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAHPD4995N1ZZ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234610",
+    "image": "20251117_234610.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAKFD5162A1ZN",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234617",
+    "image": "20251117_234617.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAKFD5162A1ZN",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234648",
+    "image": "20251117_234648.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234702",
+    "image": "20251117_234702.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234710",
+    "image": "20251117_234710.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234728",
+    "image": "20251117_234728.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_234750",
+    "image": "20251117_234750.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234800",
+    "image": "20251117_234800.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234807",
+    "image": "20251117_234807.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234816",
+    "image": "20251117_234816.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234826",
+    "image": "20251117_234826.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_234831",
+    "image": "20251117_234831.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234839",
+    "image": "20251117_234839.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_234845",
+    "image": "20251117_234845.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_234852",
+    "image": "20251117_234852.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_234911",
+    "image": "20251117_234911.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235017",
+    "image": "20251117_235017.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235027",
+    "image": "20251117_235027.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235035",
+    "image": "20251117_235035.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235042",
+    "image": "20251117_235042.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235050",
+    "image": "20251117_235050.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235100",
+    "image": "20251117_235100.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235107",
+    "image": "20251117_235107.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235121",
+    "image": "20251117_235121.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235130",
+    "image": "20251117_235130.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235136",
+    "image": "20251117_235136.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAVCS1691R1Z2",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235445",
+    "image": "20251117_235445.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235452",
+    "image": "20251117_235452.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235459",
+    "image": "20251117_235459.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235546",
+    "image": "20251117_235546.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235606",
+    "image": "20251117_235606.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235614",
+    "image": "20251117_235614.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235623",
+    "image": "20251117_235623.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235656",
+    "image": "20251117_235656.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235704",
+    "image": "20251117_235704.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235712",
+    "image": "20251117_235712.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235721",
+    "image": "20251117_235721.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235729",
+    "image": "20251117_235729.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235738",
+    "image": "20251117_235738.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235751",
+    "image": "20251117_235751.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235841",
+    "image": "20251117_235841.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235854",
+    "image": "20251117_235854.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235906",
+    "image": "20251117_235906.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235927",
+    "image": "20251117_235927.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251117_235935",
+    "image": "20251117_235935.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235945",
+    "image": "20251117_235945.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FACPD2566K1ZI",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251117_235957",
+    "image": "20251117_235957.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000011",
+    "image": "20251118_000011.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000018",
+    "image": "20251118_000018.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000429",
+    "image": "20251118_000429.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19BDEPS3594P1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000433",
+    "image": "20251118_000433.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19BDEPS3594P1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000437",
+    "image": "20251118_000437.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19BDEPS3594P1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000447",
+    "image": "20251118_000447.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AQLPG1246R1Z9",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000455",
+    "image": "20251118_000455.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAKFL3525D1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000503",
+    "image": "20251118_000503.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAKFL3525D1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000509",
+    "image": "20251118_000509.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAKFL3525D1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000523",
+    "image": "20251118_000523.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AJHPR1509D1ZB",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000527",
+    "image": "20251118_000527.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AJHPR1509D1ZB",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000538",
+    "image": "20251118_000538.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ESVPK8654R1Z5",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000543",
+    "image": "20251118_000543.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000549",
+    "image": "20251118_000549.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000554",
+    "image": "20251118_000554.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000600",
+    "image": "20251118_000600.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000604",
+    "image": "20251118_000604.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000612",
+    "image": "20251118_000612.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19BFJPK5651N1ZS",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000618",
+    "image": "20251118_000618.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000627",
+    "image": "20251118_000627.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ASDPK5022D1Z4",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000640",
+    "image": "20251118_000640.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AIXPP2500R1ZD",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000649",
+    "image": "20251118_000649.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000655",
+    "image": "20251118_000655.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AIXPP2500R1ZD",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000704",
+    "image": "20251118_000704.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000711",
+    "image": "20251118_000711.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AIXPP2500R1ZD",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000735",
+    "image": "20251118_000735.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ABAFK0746J1Z9",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000743",
+    "image": "20251118_000743.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000750",
+    "image": "20251118_000750.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ABAFK0746J1Z9",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000809",
+    "image": "20251118_000809.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19KIIPS0609M1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000815",
+    "image": "20251118_000815.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19KIIPS0609M1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000824",
+    "image": "20251118_000824.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000832",
+    "image": "20251118_000832.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19KIIPS0609M1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000838",
+    "image": "20251118_000838.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19KIIPS0609M1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000848",
+    "image": "20251118_000848.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19KIIPS0609M1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000857",
+    "image": "20251118_000857.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19KIIPS0609M1ZJ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000905",
+    "image": "20251118_000905.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000917",
+    "image": "20251118_000917.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_000940",
+    "image": "20251118_000940.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_000959",
+    "image": "20251118_000959.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001009",
+    "image": "20251118_001009.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001018",
+    "image": "20251118_001018.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001033",
+    "image": "20251118_001033.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001040",
+    "image": "20251118_001040.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001054",
+    "image": "20251118_001054.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001106",
+    "image": "20251118_001106.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ADIPR2799G1ZV",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001120",
+    "image": "20251118_001120.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FTMPS2304R1ZS",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001126",
+    "image": "20251118_001126.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19FTMPS2304R1ZS",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001147",
+    "image": "20251118_001147.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AJHPR1509D1ZB",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001205",
+    "image": "20251118_001205.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AJHPR1509D1ZB",
+    "buyer": null,
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001220",
+    "image": "20251118_001220.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AGSPG8435F1ZZ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001232",
+    "image": "20251118_001232.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_001241",
+    "image": "20251118_001241.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AGSPG8435F1ZZ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001249",
+    "image": "20251118_001249.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AGSPG8435F1ZZ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001257",
+    "image": "20251118_001257.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AGSPG8435F1ZZ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001305",
+    "image": "20251118_001305.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AGSPG8435F1ZZ",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001314",
+    "image": "20251118_001314.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001323",
+    "image": "20251118_001323.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001329",
+    "image": "20251118_001329.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001338",
+    "image": "20251118_001338.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001348",
+    "image": "20251118_001348.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001357",
+    "image": "20251118_001357.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001403",
+    "image": "20251118_001403.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001412",
+    "image": "20251118_001412.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_001420",
+    "image": "20251118_001420.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001432",
+    "image": "20251118_001432.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19ACZPA2498R1ZE",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001441",
+    "image": "20251118_001441.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001448",
+    "image": "20251118_001448.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001458",
+    "image": "20251118_001458.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001507",
+    "image": "20251118_001507.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001517",
+    "image": "20251118_001517.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001526",
+    "image": "20251118_001526.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001535",
+    "image": "20251118_001535.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001545",
+    "image": "20251118_001545.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_001555",
+    "image": "20251118_001555.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001601",
+    "image": "20251118_001601.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_001612",
+    "image": "20251118_001612.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001620",
+    "image": "20251118_001620.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001630",
+    "image": "20251118_001630.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001640",
+    "image": "20251118_001640.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001650",
+    "image": "20251118_001650.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001657",
+    "image": "20251118_001657.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": null,
+    "buyer": null,
+    "label_status": "unlabeled"
+  },
+  {
+    "id": "20251118_001706",
+    "image": "20251118_001706.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001716",
+    "image": "20251118_001716.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001724",
+    "image": "20251118_001724.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001732",
+    "image": "20251118_001732.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001747",
+    "image": "20251118_001747.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001755",
+    "image": "20251118_001755.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001809",
+    "image": "20251118_001809.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001818",
+    "image": "20251118_001818.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001825",
+    "image": "20251118_001825.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001840",
+    "image": "20251118_001840.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001848",
+    "image": "20251118_001848.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001854",
+    "image": "20251118_001854.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001903",
+    "image": "20251118_001903.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001911",
+    "image": "20251118_001911.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001920",
+    "image": "20251118_001920.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001926",
+    "image": "20251118_001926.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001935",
+    "image": "20251118_001935.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001944",
+    "image": "20251118_001944.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_001951",
+    "image": "20251118_001951.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002006",
+    "image": "20251118_002006.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002014",
+    "image": "20251118_002014.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002023",
+    "image": "20251118_002023.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002028",
+    "image": "20251118_002028.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002037",
+    "image": "20251118_002037.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002042",
+    "image": "20251118_002042.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  },
+  {
+    "id": "20251118_002050",
+    "image": "20251118_002050.jpg",
+    "layout": "real-grocery",
+    "level": "photo",
+    "source": "surajitsadhukhan/indian-grocery-tax-invoice-image-dataset",
+    "expected": "19AAPCS8731C1Z0",
+    "buyer": "19CPQPS9464F1ZX",
+    "label_status": "verified"
+  }
+]

@@ -1,0 +1,673 @@
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'invoice_tax.dart';
+import 'ocr.dart';
+import 'receipt_tax.dart';
+
+class InvoiceTaxPage extends StatefulWidget {
+  const InvoiceTaxPage({super.key, this.receiptText});
+
+  final String? receiptText;
+
+  @override
+  State<InvoiceTaxPage> createState() => _InvoiceTaxPageState();
+}
+
+String _number(int? paise) =>
+    paise == null ? '' : formatPaise(paise).substring(1);
+
+class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
+  final _catalog = GstCatalog.load();
+  final _date = TextEditingController();
+  final _printed = TextEditingController();
+  final _lines = <InvoiceLine>[];
+  final _selections = <InvoiceLine, GstRule>{};
+  InvoiceSplit _split = InvoiceSplit.unknown;
+  bool _confirmed = false;
+  bool _reading = false;
+  String? _readText;
+
+  @override
+  void initState() {
+    super.initState();
+    final text = widget.receiptText;
+    if (text != null) {
+      _readText = text;
+      _fill(readInvoice(text));
+    }
+  }
+
+  @override
+  void dispose() {
+    _date.dispose();
+    _printed.dispose();
+    super.dispose();
+  }
+
+  void _fill(InvoiceDraft draft) {
+    _date.text = draft.date?.toIso8601String().split('T').first ?? '';
+    _printed.text = _number(draft.printedGst);
+    _lines
+      ..clear()
+      ..addAll(draft.lines);
+    _selections.clear();
+    _confirmed = false;
+    _split = InvoiceSplit.unknown;
+  }
+
+  Future<void> _import() async {
+    setState(() => _reading = true);
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 3200,
+      );
+      if (file == null || !mounted) return;
+      if (await file.length() > 24 * 1024 * 1024) throw const FormatException();
+      final text = await readPhoto(file);
+      if (mounted)
+        setState(() {
+          _readText = text;
+          _fill(readInvoice(text));
+        });
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Choose a readable receipt image smaller than 24 MB.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
+  Future<void> _edit(GstCatalog? catalog, [int? index]) async {
+    final previous = index == null ? null : _lines[index];
+    final result = await showModalBottomSheet<InvoiceLine>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => _LineEditor(line: previous, catalog: catalog),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      if (index == null) {
+        _lines.add(result);
+      } else {
+        _selections.remove(previous);
+        _lines[index] = result;
+      }
+      _confirmed = false;
+    });
+  }
+
+  Future<void> _pickRule(List<GstRule> rules, InvoiceLine line) async {
+    final chosen = await showModalBottomSheet<GstRule>(
+      context: context,
+      useSafeArea: true,
+      isScrollControlled: true,
+      builder: (context) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .7,
+        builder: (context, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'Select the applicable entry',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            const Text(
+              'Read the description and conditions. Leave the line unresolved if you are unsure.',
+            ),
+            for (final rule in rules)
+              ListTile(
+                title: Text('${_number(rule.rate)}% · ${rule.id}'),
+                subtitle: Text(rule.description),
+                trailing: IconButton(
+                  tooltip: 'Open official rule',
+                  icon: const Icon(Icons.open_in_new),
+                  onPressed: () => launchUrl(
+                    Uri.parse(rule.source),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                ),
+                onTap: () => Navigator.pop(context, rule),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (mounted && chosen != null) setState(() => _selections[line] = chosen);
+  }
+
+  Future<void> _enterReferenceRate(InvoiceLine line) async {
+    final rule = await showDialog<GstRule>(
+      context: context,
+      builder: (_) => _ReferenceRateDialog(split: _split),
+    );
+    if (mounted && rule != null) setState(() => _selections[line] = rule);
+  }
+
+  Widget _lineCard(GstCatalog? catalog, int index) {
+    final line = _lines[index];
+    final rules =
+        catalog?.rulesFor(
+          line.code,
+          parseInvoiceDate(_date.text.trim()),
+          _split,
+          roomValuePerDay: line.roomValuePerDay,
+        ) ??
+        [];
+    final choice = _selections[line];
+    final result = checkInvoiceLine(line, choice, _split);
+    final title = switch (result.verdict) {
+      TaxVerdict.matches => 'Matches selected rule',
+      TaxVerdict.mismatch => 'GST mismatch',
+      TaxVerdict.needsReview => 'Needs review',
+    };
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    line.description,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Edit item',
+                  icon: const Icon(Icons.edit_outlined),
+                  onPressed: () => _edit(catalog, index),
+                ),
+                IconButton(
+                  tooltip: 'Remove item',
+                  icon: const Icon(Icons.delete_outline),
+                  onPressed: () {
+                    setState(() {
+                      _selections.remove(line);
+                      _lines.removeAt(index);
+                      _confirmed = false;
+                    });
+                  },
+                ),
+              ],
+            ),
+            if (line.quantity != null) Text('Quantity · ${line.quantity}'),
+            if (line.value != null)
+              Text('Line amount · ${formatPaise(line.value!)}'),
+            if (line.code.isNotEmpty) Text('HSN/SAC ${line.code}'),
+            if (line.charged != null)
+              Text('GST charged · ${formatPaise(line.charged!)}'),
+            Text(title, style: Theme.of(context).textTheme.labelLarge),
+            if (choice == null && rules.isEmpty)
+              Text(
+                line.code == '996311' && line.roomValuePerDay == null
+                    ? 'Enter the before-tax price per room per day to check hotel GST.'
+                    : 'Confirm the tax split and enter a code and date covered by the bundled rules.',
+              ),
+            if (rules.isNotEmpty)
+              TextButton(
+                onPressed: () => _pickRule(rules, line),
+                child: Text(
+                  choice == null
+                      ? 'Choose applicable rule'
+                      : 'Change applicable rule',
+                ),
+              ),
+            if (_split != InvoiceSplit.unknown &&
+                rules.isEmpty &&
+                (choice == null || choice.userSupplied))
+              TextButton(
+                onPressed: () => _enterReferenceRate(line),
+                child: Text(
+                  choice == null
+                      ? 'Calculate with a reference rate'
+                      : 'Edit reference rate',
+                ),
+              ),
+            if (choice != null) ...[
+              Text('${_number(choice.rate)}% · ${choice.id}'),
+              Text(result.detail),
+              if (result.expected != null)
+                Text('Expected GST · ${formatPaise(result.expected!)}'),
+              TextButton(
+                onPressed: () => launchUrl(
+                  Uri.parse(choice.source),
+                  mode: LaunchMode.externalApplication,
+                ),
+                child: const Text('Official rule'),
+              ),
+              if (choice.compensationCessSource != null &&
+                  (line.cess ?? 0) != 0)
+                TextButton(
+                  onPressed: () => launchUrl(
+                    Uri.parse(choice.compensationCessSource!),
+                    mode: LaunchMode.externalApplication,
+                  ),
+                  child: const Text('Compensation cess notification'),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Tax on goods and services')),
+    body: FutureBuilder<GstCatalog>(
+      future: _catalog,
+      builder: (context, snapshot) {
+        final catalog = snapshot.data;
+        final results = _lines
+            .map((line) => checkInvoiceLine(line, _selections[line], _split))
+            .toList();
+        final unresolved = results
+            .where((result) => result.verdict == TaxVerdict.needsReview)
+            .length;
+        final mismatches = results
+            .where((result) => result.verdict == TaxVerdict.mismatch)
+            .length;
+        final checked = results.length - unresolved;
+        final printed = parsePaise(_printed.text);
+        final sum = _lines.fold(
+          0,
+          (total, line) => total + (line.charged ?? 0),
+        );
+        return SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: ListView(
+                padding: const EdgeInsets.all(18),
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _reading ? null : _import,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(
+                      _reading
+                          ? 'Reading receipt…'
+                          : (_readText == null
+                                ? 'Import receipt photo'
+                                : 'Scan another photo'),
+                    ),
+                  ),
+                  if (_readText != null) ...[
+                    Text(
+                      _lines.isEmpty
+                          ? 'No item rows could be read. Review the detected text or add the items from your bill.'
+                          : '${_lines.length} item(s) read. Confirm the details below.',
+                    ),
+                    ExpansionTile(
+                      title: const Text('Text read from the bill'),
+                      children: [
+                        SelectableText(
+                          _readText!.trim().isEmpty
+                              ? 'No text detected.'
+                              : _readText!.replaceAll('\f', '\n\n'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  if (snapshot.hasError)
+                    const Text('The GST catalog could not be loaded.'),
+                  if (!snapshot.hasData && !snapshot.hasError)
+                    const LinearProgressIndicator(),
+                  const Text(
+                    'Review the scanned rows or add missing items. Use the date the applicable tax rule is determined by.',
+                  ),
+                  TextField(
+                    controller: _date,
+                    keyboardType: TextInputType.datetime,
+                    decoration: const InputDecoration(
+                      labelText: 'Tax date (YYYY-MM-DD)',
+                    ),
+                    onChanged: (_) => setState(_selections.clear),
+                  ),
+                  DropdownButtonFormField<InvoiceSplit>(
+                    key: ValueKey(_split),
+                    initialValue: _split,
+                    decoration: const InputDecoration(
+                      labelText: 'Tax charged on this invoice',
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: InvoiceSplit.unknown,
+                        child: Text('Select tax split'),
+                      ),
+                      DropdownMenuItem(
+                        value: InvoiceSplit.intraState,
+                        child: Text('CGST and SGST or UTGST'),
+                      ),
+                      DropdownMenuItem(
+                        value: InvoiceSplit.interState,
+                        child: Text('IGST'),
+                      ),
+                    ],
+                    onChanged: (value) => setState(() {
+                      _split = value ?? InvoiceSplit.unknown;
+                      _selections.clear();
+                    }),
+                  ),
+                  TextField(
+                    controller: _printed,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Printed total GST (₹)',
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 12),
+                  for (var i = 0; i < _lines.length; i++) _lineCard(catalog, i),
+                  OutlinedButton.icon(
+                    onPressed: _reading ? null : () => _edit(catalog),
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add item'),
+                  ),
+                  if (_lines.isNotEmpty) ...[
+                    CheckboxListTile(
+                      title: const Text('All invoice lines are included.'),
+                      value: _confirmed,
+                      onChanged: (value) =>
+                          setState(() => _confirmed = value ?? false),
+                    ),
+                    Text(
+                      '$checked of ${_lines.length} lines checked · $mismatches mismatches',
+                    ),
+                    if (printed != null &&
+                        _lines.every((line) => line.charged != null))
+                      Text(
+                        printed == sum
+                            ? 'Item GST adds up to the printed total.'
+                            : 'Item GST adds up to ${formatPaise(sum)}. The invoice shows ${formatPaise(printed)}.',
+                      ),
+                    if (_confirmed &&
+                        unresolved == 0 &&
+                        mismatches == 0 &&
+                        printed == sum)
+                      const Text(
+                        'All listed lines match the selected rules and reconcile with the invoice.',
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+class _ReferenceRateDialog extends StatefulWidget {
+  const _ReferenceRateDialog({required this.split});
+
+  final InvoiceSplit split;
+
+  @override
+  State<_ReferenceRateDialog> createState() => _ReferenceRateDialogState();
+}
+
+class _ReferenceRateDialogState extends State<_ReferenceRateDialog> {
+  final _rate = TextEditingController();
+  final _source = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _rate.dispose();
+    _source.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Reference rate'),
+    content: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Enter the total rate and its government source to check the arithmetic. The applicable rate still needs review.',
+          ),
+          TextField(
+            controller: _rate,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(labelText: 'Total GST rate (%)'),
+          ),
+          TextField(
+            controller: _source,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Government source URL',
+            ),
+          ),
+          if (_invalid)
+            const Text(
+              'Enter a rate from 0% to 100% and an HTTPS government URL. For split tax, use a rate that divides evenly into two percentages with up to two decimals.',
+            ),
+        ],
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Cancel'),
+      ),
+      FilledButton(
+        onPressed: () {
+          final rule = referenceRateRule(
+            rate: _rate.text,
+            source: _source.text,
+            split: widget.split,
+          );
+          if (rule != null) {
+            Navigator.pop(context, rule);
+          } else {
+            setState(() => _invalid = true);
+          }
+        },
+        child: const Text('Calculate'),
+      ),
+    ],
+  );
+}
+
+class _LineEditor extends StatefulWidget {
+  const _LineEditor({this.line, this.catalog});
+
+  final InvoiceLine? line;
+  final GstCatalog? catalog;
+
+  @override
+  State<_LineEditor> createState() => _LineEditorState();
+}
+
+class _LineEditorState extends State<_LineEditor> {
+  final _form = GlobalKey<FormState>();
+  late final TextEditingController _description,
+      _code,
+      _value,
+      _charged,
+      _rate,
+      _central,
+      _state,
+      _integrated,
+      _cess,
+      _roomValue;
+  late bool _inclusive;
+  List<GstCode> _suggestions = [];
+
+  @override
+  void initState() {
+    super.initState();
+    final line = widget.line;
+    _description = TextEditingController(text: line?.description);
+    _code = TextEditingController(text: line?.code);
+    _value = TextEditingController(text: _number(line?.value));
+    _charged = TextEditingController(text: _number(line?.charged));
+    _rate = TextEditingController(text: _number(line?.printedRate));
+    _central = TextEditingController(text: _number(line?.central));
+    _state = TextEditingController(text: _number(line?.state));
+    _integrated = TextEditingController(text: _number(line?.integrated));
+    _cess = TextEditingController(text: _number(line?.cess));
+    _roomValue = TextEditingController(text: _number(line?.roomValuePerDay));
+    _inclusive = line?.includesTax ?? false;
+  }
+
+  @override
+  void dispose() {
+    for (final controller in [
+      _description,
+      _code,
+      _value,
+      _charged,
+      _rate,
+      _central,
+      _state,
+      _integrated,
+      _cess,
+      _roomValue,
+    ]) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _amount(TextEditingController controller, String label) =>
+      TextFormField(
+        controller: controller,
+        decoration: InputDecoration(labelText: label),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        validator: (text) =>
+            text == null || text.trim().isEmpty || parsePaise(text) != null
+            ? null
+            : 'Enter a number.',
+      );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: Form(
+      key: _form,
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.all(20),
+        children: [
+          Text(
+            widget.line == null ? 'Add item' : 'Review item',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          TextFormField(
+            controller: _description,
+            decoration: const InputDecoration(labelText: 'Item description'),
+            validator: (text) => text?.trim().isNotEmpty == true
+                ? null
+                : 'Enter the printed description.',
+          ),
+          TextFormField(
+            controller: _code,
+            decoration: const InputDecoration(labelText: 'HSN or SAC code'),
+            keyboardType: TextInputType.number,
+            onChanged: (_) => setState(() {}),
+            validator: (text) {
+              final code = text?.replaceAll(RegExp(r'\s+'), '') ?? '';
+              return code.isEmpty ||
+                      RegExp(r'^(\d{4}|\d{6}|\d{8})$').hasMatch(code)
+                  ? null
+                  : 'Enter a 4-, 6-, or 8-digit code.';
+            },
+          ),
+          TextButton(
+            onPressed: widget.catalog == null
+                ? null
+                : () => setState(() {
+                    final query = _code.text.trim().isEmpty
+                        ? _description.text
+                        : _code.text;
+                    _suggestions = widget.catalog!.search(query);
+                    if (_suggestions.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'No catalog result. Try a shorter description or a code prefix.',
+                          ),
+                        ),
+                      );
+                    }
+                  }),
+            child: const Text('Search HSN/SAC catalog'),
+          ),
+          for (final entry in _suggestions)
+            ListTile(
+              title: Text('${entry.service ? 'SAC' : 'HSN'} ${entry.code}'),
+              subtitle: Text(entry.label),
+              onTap: () => setState(() {
+                _code.text = entry.code;
+                _suggestions = [];
+              }),
+            ),
+          _amount(_value, 'Line value after discounts (₹)'),
+          if (_code.text.replaceAll(' ', '') == '996311')
+            _amount(_roomValue, 'Price before GST per room per day (₹)'),
+          CheckboxListTile(
+            title: const Text('Line value includes GST'),
+            value: _inclusive,
+            onChanged: (value) => setState(() => _inclusive = value ?? false),
+          ),
+          _amount(_charged, 'GST charged on this line (₹)'),
+          _amount(_rate, 'Printed total rate (%) · optional'),
+          ExpansionTile(
+            title: const Text('Printed components · optional'),
+            children: [
+              _amount(_central, 'CGST (₹)'),
+              _amount(_state, 'SGST or UTGST (₹)'),
+              _amount(_integrated, 'IGST (₹)'),
+              _amount(_cess, 'GST Compensation Cess (₹)'),
+            ],
+          ),
+          const SizedBox(height: 12),
+          FilledButton(
+            onPressed: () {
+              if (!_form.currentState!.validate()) return;
+              Navigator.pop(
+                context,
+                InvoiceLine(
+                  description: _description.text.trim(),
+                  quantity: widget.line?.quantity,
+                  code: _code.text.replaceAll(RegExp(r'\s+'), ''),
+                  value: parsePaise(_value.text),
+                  charged: parsePaise(_charged.text),
+                  printedRate: parsePaise(_rate.text),
+                  central: parsePaise(_central.text),
+                  state: parsePaise(_state.text),
+                  integrated: parsePaise(_integrated.text),
+                  cess: parsePaise(_cess.text),
+                  roomValuePerDay: parsePaise(_roomValue.text),
+                  includesTax: _inclusive,
+                ),
+              );
+            },
+            child: const Text('Save item'),
+          ),
+        ],
+      ),
+    ),
+  );
+}

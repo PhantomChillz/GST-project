@@ -1,5 +1,36 @@
-node_modules/
+# Local credentials and deployment secrets
 .env
 .env.*
 !.env.example
 .pilot.env
+.render.env
+mobile/.pilot-config.json
+*.keystore
+*.jks
+key.properties
+*.p12
+*.mobileprovision
+
+# Dependencies and generated files
+node_modules/
+.DS_Store
+*.log
+*.pyc
+__pycache__/
+.dart_tool/
+.flutter-plugins-dependencies
+.gradle/
+.kotlin/
+.idea/
+*.iml
+
+# Downloads and benchmark runtime environments
+benchmarks/ocr/.data/
+benchmarks/ocr/.venv/
+benchmarks/ocr/.uv-cache/
+
+# Installable builds and exported archives are local artifacts
+artifacts/*.apk
+artifacts/*.zip
+artifacts/*.aab
+artifacts/*.ipa

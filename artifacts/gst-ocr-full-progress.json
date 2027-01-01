@@ -1,0 +1,110 @@
+{
+  "updated_at": "2027-01-01T09:42:37.445835+00:00",
+  "datasets": {
+    "synthetic": {
+      "planned_images": 2000,
+      "downloaded_images": 0,
+      "engines": {
+        "vision": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "paddle": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "tesseract": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        }
+      }
+    },
+    "regional": {
+      "planned_images": 40,
+      "downloaded_images": 0,
+      "engines": {
+        "vision": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "paddle": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "tesseract": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        }
+      }
+    },
+    "injection": {
+      "planned_images": 24,
+      "downloaded_images": 0,
+      "engines": {
+        "vision": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "paddle": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "tesseract": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        }
+      }
+    },
+    "default": {
+      "planned_images": 130,
+      "downloaded_images": 0,
+      "engines": {
+        "vision": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "paddle": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "tesseract": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        }
+      }
+    },
+    "grocery": {
+      "planned_images": 169,
+      "downloaded_images": 0,
+      "engines": {
+        "vision": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "paddle": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        },
+        "tesseract": {
+          "processed": 0,
+          "complete": false,
+          "metrics": null
+        }
+      }
+    }
+  }
+}

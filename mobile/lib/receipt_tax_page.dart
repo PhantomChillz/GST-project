@@ -1,0 +1,425 @@
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'ocr.dart';
+import 'receipt_tax.dart';
+
+class ReceiptTaxPage extends StatefulWidget {
+  const ReceiptTaxPage({super.key, this.receiptText});
+
+  final String? receiptText;
+
+  @override
+  State<ReceiptTaxPage> createState() => _ReceiptTaxPageState();
+}
+
+class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
+  final _picker = ImagePicker();
+  final _date = TextEditingController();
+  final _taxable = TextEditingController();
+  final _cgst = TextEditingController();
+  final _stateGst = TextEditingController();
+  final _cgstRate = TextEditingController();
+  final _stateGstRate = TextEditingController();
+  final _totalGst = TextEditingController();
+  final _resultKey = GlobalKey();
+  RestaurantPremises _premises = RestaurantPremises.unknown;
+  RestaurantTaxResult? _result;
+  String? _notice;
+  String? _readText;
+  bool _confirmed = false;
+  bool _usesUtgst = false;
+  bool _reading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final text = widget.receiptText;
+    if (text != null) {
+      _readText = text;
+      _fill(readReceiptTax(text));
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final field in [
+      _date,
+      _taxable,
+      _cgst,
+      _stateGst,
+      _cgstRate,
+      _stateGstRate,
+      _totalGst,
+    ]) {
+      field.dispose();
+    }
+    super.dispose();
+  }
+
+  void _fill(ReceiptTaxDraft draft) {
+    final date = draft.date;
+    _date.text = date == null ? '' : date.toIso8601String().split('T').first;
+    _taxable.text = _amountText(draft.taxablePaise);
+    _cgst.text = _amountText(draft.cgstPaise);
+    _stateGst.text = _amountText(draft.stateGstPaise);
+    _cgstRate.text = draft.cgstRate ?? '';
+    _stateGstRate.text = draft.stateGstRate ?? '';
+    _totalGst.text = _amountText(draft.totalGstPaise);
+    _usesUtgst = draft.usesUtgst;
+    _premises = RestaurantPremises.unknown;
+    _confirmed = false;
+    _result = null;
+    final found = [
+      draft.date,
+      draft.taxablePaise,
+      draft.cgstPaise,
+      draft.stateGstPaise,
+    ].where((value) => value != null).length;
+    _notice =
+        draft.summaryIssue ??
+        (found == 0
+            ? 'No date or tax amounts could be read. Expand the detected text below, or enter the amounts from your bill.'
+            : 'Read $found of 4 required fields. Confirm the amounts below and fill any missing fields.');
+  }
+
+  String _amountText(int? paise) =>
+      paise == null ? '' : formatPaise(paise).substring(1);
+
+  Future<void> _import() async {
+    setState(() => _reading = true);
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 3200,
+      );
+      if (file == null || !mounted) return;
+      if (await file.length() > 24 * 1024 * 1024) {
+        if (mounted) {
+          setState(
+            () => _notice = 'Choose a receipt image smaller than 24 MB.',
+          );
+        }
+        return;
+      }
+      final text = await readPhoto(file);
+      if (mounted)
+        setState(() {
+          _readText = text;
+          _fill(readReceiptTax(text));
+        });
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _notice = 'Couldn’t read the receipt. Try a clear photo or enter the amounts below.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
+  void _check() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(
+      () => _result =
+          _totalGst.text.trim().isNotEmpty && parsePaise(_totalGst.text) == null
+          ? const RestaurantTaxResult(
+              TaxVerdict.needsReview,
+              'Enter the printed GST total as an amount in rupees.',
+            )
+          : checkRestaurantTax(
+              date: parseInvoiceDate(_date.text),
+              taxablePaise: parsePaise(_taxable.text),
+              cgstPaise: parsePaise(_cgst.text),
+              stateGstPaise: parsePaise(_stateGst.text),
+              premises: _premises,
+              singleRestaurantService: _confirmed,
+              cgstRate: _cgstRate.text.trim().isEmpty ? null : _cgstRate.text,
+              stateGstRate: _stateGstRate.text.trim().isEmpty
+                  ? null
+                  : _stateGstRate.text,
+              usesUtgst: _usesUtgst,
+              printedTotalPaise: parsePaise(_totalGst.text),
+            ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final result = _resultKey.currentContext;
+      if (result != null) {
+        Scrollable.ensureVisible(
+          result,
+          duration: const Duration(milliseconds: 250),
+        );
+      }
+    });
+  }
+
+  Future<void> _openSource(String url) async {
+    if (!await launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+        ) &&
+        mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Couldn’t open the official source.')),
+      );
+    }
+  }
+
+  Widget _field(
+    TextEditingController field,
+    String label, {
+    String? hint,
+    bool money = false,
+  }) {
+    return TextField(
+      enabled: !_reading,
+      controller: field,
+      autocorrect: false,
+      keyboardType: money
+          ? const TextInputType.numberWithOptions(decimal: true)
+          : TextInputType.datetime,
+      textInputAction: TextInputAction.next,
+      onChanged: (_) {
+        if (_result != null) setState(() => _result = null);
+      },
+      decoration: InputDecoration(
+        border: const OutlineInputBorder(),
+        labelText: label,
+        hintText: hint,
+        prefixText: money ? '₹ ' : null,
+      ),
+    );
+  }
+
+  Widget _verdict(BuildContext context, RestaurantTaxResult result) {
+    final colors = Theme.of(context).colorScheme;
+    final (title, icon, background) = switch (result.verdict) {
+      TaxVerdict.matches => (
+        'Matches the selected GST rule',
+        Icons.check_circle_outline,
+        colors.primaryContainer,
+      ),
+      TaxVerdict.mismatch => (
+        'GST mismatch',
+        Icons.error_outline,
+        colors.errorContainer,
+      ),
+      TaxVerdict.needsReview => (
+        'Needs review',
+        Icons.info_outline,
+        colors.surfaceContainerHighest,
+      ),
+    };
+    final component = result.expectedComponentPaise;
+    final charged = result.chargedPaise;
+    final stateTax = _usesUtgst ? 'UTGST' : 'SGST';
+    return Semantics(
+      key: _resultKey,
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: background,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(icon),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            if (charged != null)
+              Text('Sum of tax components · ${formatPaise(charged)}'),
+            if (component != null) ...[
+              Text('Expected · ${result.expectedRate}% total'),
+              Text(
+                'CGST ${formatPaise(component)} + $stateTax ${formatPaise(component)}',
+              ),
+              const SizedBox(height: 8),
+            ],
+            Text(result.reason),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final result = _result;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Check GST charged')),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+              children: [
+                Text(
+                  'Restaurant and takeaway receipts',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Review the amounts read from your bill and check the tax rate.',
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _reading ? null : _import,
+                  icon: const Icon(Icons.photo_library_outlined),
+                  label: Text(
+                    _readText == null
+                        ? 'Read receipt photo'
+                        : 'Scan another photo',
+                  ),
+                ),
+                if (_reading) ...[
+                  const SizedBox(height: 8),
+                  const LinearProgressIndicator(
+                    semanticsLabel: 'Reading receipt',
+                  ),
+                ],
+                if (_notice != null) ...[
+                  const SizedBox(height: 8),
+                  Text(_notice!),
+                ],
+                if (_readText != null)
+                  ExpansionTile(
+                    title: const Text('Text read from the bill'),
+                    children: [
+                      SelectableText(
+                        _readText!.trim().isEmpty
+                            ? 'No text detected.'
+                            : _readText!.replaceAll('\f', '\n\n'),
+                      ),
+                    ],
+                  ),
+                const SizedBox(height: 18),
+                _field(_date, 'Invoice date', hint: 'YYYY-MM-DD'),
+                const SizedBox(height: 12),
+                _field(_taxable, 'Amount before GST', money: true),
+                const SizedBox(height: 12),
+                _field(_cgst, 'CGST charged', money: true),
+                const SizedBox(height: 12),
+                _field(
+                  _stateGst,
+                  _usesUtgst ? 'UTGST charged' : 'SGST or UTGST charged',
+                  money: true,
+                ),
+                ExpansionTile(
+                  title: const Text('Printed GST total and rates'),
+                  subtitle: const Text('Optional'),
+                  children: [
+                    _field(_totalGst, 'Total GST printed', money: true),
+                    const SizedBox(height: 10),
+                    _field(_cgstRate, 'CGST rate (%)'),
+                    const SizedBox(height: 10),
+                    _field(_stateGstRate, 'SGST or UTGST rate (%)'),
+                    const SizedBox(height: 10),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<RestaurantPremises>(
+                  key: ValueKey(_premises),
+                  initialValue: _premises,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    labelText: 'Restaurant location type',
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: RestaurantPremises.unknown,
+                      child: Text('Not sure'),
+                    ),
+                    DropdownMenuItem(
+                      value: RestaurantPremises.outsideSpecified,
+                      child: Text(
+                        'Regular restaurant (outside specified premises)',
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: RestaurantPremises.specified,
+                      child: Text('At specified hotel premises'),
+                    ),
+                  ],
+                  onChanged: _reading
+                      ? null
+                      : (value) => setState(() {
+                          _premises = value ?? RestaurantPremises.unknown;
+                          _result = null;
+                        }),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Some hotel restaurants fall under a different GST rule. If unsure, select Not sure.',
+                ),
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: const Text(
+                    'All these amounts belong to one restaurant bill.',
+                  ),
+                  value: _confirmed,
+                  onChanged: _reading
+                      ? null
+                      : (value) => setState(() {
+                          _confirmed = value ?? false;
+                          _result = null;
+                        }),
+                ),
+                FilledButton.icon(
+                  onPressed: _reading ? null : _check,
+                  icon: const Icon(Icons.calculate_outlined),
+                  label: const Text('Check tax'),
+                ),
+                if (result != null) ...[
+                  const SizedBox(height: 16),
+                  _verdict(context, result),
+                ],
+                ExpansionTile(
+                  title: const Text('Official GST rules'),
+                  children: [
+                    ListTile(
+                      title: const Text('CBIC rate schedule · Heading 9963'),
+                      trailing: const Icon(Icons.open_in_new, size: 18),
+                      onTap: () => _openSource(gstRateSchedule),
+                    ),
+                    ListTile(
+                      title: const Text(
+                        'Specified premises · Notification 05/2025',
+                      ),
+                      trailing: const Icon(Icons.open_in_new, size: 18),
+                      onTap: () => _openSource(specifiedPremisesNotification),
+                    ),
+                    ListTile(
+                      title: const Text(
+                        'Takeaway services · Circular 164/20/2021',
+                      ),
+                      trailing: const Icon(Icons.open_in_new, size: 18),
+                      onTap: () => _openSource(restaurantServiceCircular),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
