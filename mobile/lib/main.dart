@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -146,44 +144,15 @@ class _HomeState extends State<_Home> {
   }
 
   Future<void> _openTaxCheck() async {
-    final type = await showModalBottomSheet<String>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'What did you buy?',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              ListTile(
-                leading: const Icon(Icons.restaurant),
-                title: const Text('Food at a restaurant or takeaway'),
-                subtitle: const Text('Check the tax on a restaurant bill'),
-                onTap: () => Navigator.pop(context, 'restaurant'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.shopping_bag_outlined),
-                title: const Text('Goods or other services'),
-                subtitle: const Text('Check the tax rate for each item'),
-                onTap: () => Navigator.pop(context, 'items'),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!mounted || type == null) return;
-    Navigator.push<void>(
+    final text = _receiptText;
+    if (text == null) return;
+    final restaurant = isRestaurantReceipt(text);
+    await Navigator.push<void>(
       context,
       MaterialPageRoute(
-        builder: (_) => type == 'restaurant'
-            ? ReceiptTaxPage(receiptText: _receiptText)
-            : InvoiceTaxPage(receiptText: _receiptText),
+        builder: (_) => restaurant
+            ? ReceiptTaxPage(receiptText: text)
+            : InvoiceTaxPage(receiptText: text),
       ),
     );
   }
@@ -253,17 +222,6 @@ class _HomeState extends State<_Home> {
           );
     if (!mounted || selected == null) return;
     await _verify(selected);
-  }
-
-  Future<void> _copy(String value, String message) async {
-    try {
-      await Clipboard.setData(ClipboardData(text: value));
-      if (mounted) _notify(message);
-    } catch (_) {
-      if (mounted) {
-        _notify('Clipboard unavailable. You can select and copy the text.');
-      }
-    }
   }
 
   Future<void> _reviewGstin(String candidate) async {
@@ -466,7 +424,7 @@ class _HomeState extends State<_Home> {
           ],
           if (result != null) ...[
             const SizedBox(height: 14),
-            _ResultCard(result: result, onCopy: _copy),
+            _ResultCard(result: result),
             if (result.outcome == RegistryOutcome.unavailable &&
                 gstin != null &&
                 result.retryable)
@@ -679,9 +637,8 @@ class _PanelHeading extends StatelessWidget {
 }
 
 class _ResultCard extends StatelessWidget {
-  const _ResultCard({required this.result, required this.onCopy});
+  const _ResultCard({required this.result});
   final RegistryResult result;
-  final void Function(String, String) onCopy;
 
   static const _labels = {
     'legalName': 'Legal name',
@@ -732,7 +689,6 @@ class _ResultCard extends StatelessWidget {
         _paper,
       ),
     };
-    final json = const JsonEncoder.withIndent('  ').convert(result.data);
     final hasDetails = result.taxpayer.isNotEmpty;
     return Semantics(
       liveRegion: true,
@@ -802,29 +758,6 @@ class _ResultCard extends StatelessWidget {
                         .first ??
                     checkedAt,
               ),
-            ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              title: const Text('View JSON'),
-              children: [
-                Container(
-                  width: double.infinity,
-                  color: _paper,
-                  padding: const EdgeInsets.all(12),
-                  child: SelectableText(
-                    json,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => onCopy(json, 'JSON copied.'),
-                  icon: const Icon(Icons.copy, size: 16),
-                  label: const Text('Copy JSON'),
-                ),
-              ],
-            ),
           ],
         ],
       ),

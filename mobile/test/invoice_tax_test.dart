@@ -3,6 +3,33 @@ import 'package:gst_check/invoice_tax.dart';
 import 'package:gst_check/receipt_tax.dart';
 
 void main() {
+  test('automatically routes restaurant receipts based on evidence, never the tax rate', () {
+    expect(
+      isRestaurantReceipt('AMERICAN CAFE\nInvoice date 2026-12-31'),
+      isTrue,
+    );
+    expect(isRestaurantReceipt('GST SUMMARY\n996331\n2.5 2.5 570.00'), isTrue);
+    expect(isRestaurantReceipt('Table 36\nChicken Fry Mandi 1 Rs.729'), isTrue);
+    expect(isRestaurantReceipt('Laptop 8471 1000.00 18% 180.00'), isFalse);
+    expect(
+      isRestaurantReceipt(
+        'Taxable value 100.00\nCGST 2.5% 2.50\nSGST 2.5% 2.50',
+      ),
+      isFalse,
+    );
+  });
+
+  test('single-line bill carries tax components into the item fields', () {
+    final bill = readInvoice(
+      'RESTAURANT\nDate: 15/08/24\nNo.Item Qty Price Amount\n1 Biryani 1 290.00 290.00\nSub Total 290.00\nCGST 2.5% 7.25\nSGST 2.5% 7.25',
+    );
+    expect(bill.split, InvoiceSplit.intraState);
+    expect(bill.lines.single.description, 'Biryani');
+    expect(bill.lines.single.central, 725);
+    expect(bill.lines.single.state, 725);
+    expect(bill.lines.single.charged, 1450);
+    expect(bill.lines.single.printedRate, 500);
+  });
   test(
     'wide tables with different column semantics are not misread as tax rows',
     () {
@@ -10,6 +37,22 @@ void main() {
         'HSN/SAC RATE QUANTITY PER RATE GST DISCOUNT DISCOUNT\n10 MOONG DAL BIG 30 KG BAG 07133190 419.05 5% 838.10\nAMOUNT BEFORE TAX 61490.82',
       );
       expect(draft.lines, isEmpty);
+    },
+  );
+
+  test(
+    'wide invoice reads complete net rows and leaves unprinted tax unassigned',
+    () {
+      final draft = readInvoice(
+        'HSN/SAC RATE QUANTITY PER RATE GST DISCOUNT NET AMOUNT\n'
+        '1 SOYABEAN OIL 15079010 1284.00 10.00 CARTON 1222.86 5% 12228.60\n'
+        '2 MOONG DAL 07133190 98.00 10.00 KG 98.00 980.00\n'
+        'AMOUNT BEFORE TAX 13208.60',
+      );
+      expect(draft.lines.map((line) => line.code), ['15079010', '07133190']);
+      expect(draft.lines.map((line) => line.value), [1222860, 98000]);
+      expect(draft.lines.first.printedRate, 500);
+      expect(draft.lines.every((line) => line.charged == null), isTrue);
     },
   );
 
@@ -107,8 +150,9 @@ void main() {
       expect(bill.date, DateTime.utc(2026, 10, 31));
       expect(bill.printedGst, 36000);
       expect(
-        readInvoice('$text\f${text.replaceFirst('180.00', '188.00')}').lines,
-        isEmpty,
+        readInvoice('$text\f${text.replaceFirst('180.00', '188.00')}').lines
+            .map((line) => line.charged),
+        [null, 18000, 0],
       );
     },
   );

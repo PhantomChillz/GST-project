@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'ocr.dart';
 import 'receipt_tax.dart';
+import 'invoice_tax_page.dart';
 
 class ReceiptTaxPage extends StatefulWidget {
   const ReceiptTaxPage({super.key, this.receiptText});
@@ -351,38 +352,46 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<RestaurantPremises>(
-                  key: ValueKey(_premises),
-                  initialValue: _premises,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: 'Was this restaurant inside a hotel?',
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: RestaurantPremises.unknown,
-                      child: Text('Not sure'),
+                ExpansionTile(
+                  title: const Text('Refine this check (optional)'),
+                  subtitle: Text(switch (_premises) {
+                    RestaurantPremises.unknown =>
+                      'Both restaurant rates compared',
+                    RestaurantPremises.outsideSpecified =>
+                      'Standalone restaurant or café',
+                    RestaurantPremises.specified =>
+                      'Hotel with confirmed 18% category',
+                  }),
+                  children: [
+                    const Text(
+                      'If you ate at a standalone restaurant, select that option. Some hotel restaurants have a different GST rate. You can leave this as unsure.',
                     ),
-                    DropdownMenuItem(
-                      value: RestaurantPremises.outsideSpecified,
-                      child: Text('No — regular restaurant or café'),
-                    ),
-                    DropdownMenuItem(
-                      value: RestaurantPremises.specified,
-                      child: Text('Hotel — confirmed special GST category'),
-                    ),
+                    for (final option in [
+                      (
+                        RestaurantPremises.outsideSpecified,
+                        'Standalone restaurant or café',
+                      ),
+                      (RestaurantPremises.unknown, 'Not sure'),
+                      (
+                        RestaurantPremises.specified,
+                        'Hotel with confirmed 18% category',
+                      ),
+                    ])
+                      ListTile(
+                        title: Text(option.$2),
+                        leading: Icon(
+                          _premises == option.$1
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                        ),
+                        onTap: _reading
+                            ? null
+                            : () => setState(() {
+                                _premises = option.$1;
+                                _result = _evaluate();
+                              }),
+                      ),
                   ],
-                  onChanged: _reading
-                      ? null
-                      : (value) => setState(() {
-                          _premises = value ?? RestaurantPremises.unknown;
-                          _result = _evaluate();
-                        }),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Regular restaurants generally charge 5%. A hotel restaurant may charge 18% based on its accommodation rates or GST declaration. If unsure, choose Not sure.',
                 ),
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
@@ -402,6 +411,15 @@ class _ReceiptTaxPageState extends State<ReceiptTaxPage> {
                   onPressed: _reading ? null : _check,
                   icon: const Icon(Icons.calculate_outlined),
                   label: const Text('Check tax'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => InvoiceTaxPage(receiptText: _readText),
+                    ),
+                  ),
+                  child: const Text('Check individual items instead'),
                 ),
                 ExpansionTile(
                   title: const Text('Official GST rules'),

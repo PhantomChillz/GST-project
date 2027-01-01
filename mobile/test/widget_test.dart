@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gst_check/gstin.dart';
 import 'package:gst_check/main.dart';
-import 'package:gst_check/receipt_tax.dart';
 import 'package:gst_check/receipt_tax_page.dart';
 import 'package:gst_check/scan_page.dart';
 
@@ -64,7 +63,7 @@ void main() {
     await tester.tap(find.text('Open camera'));
     await tester.pumpAndSettle();
     Navigator.of(tester.element(find.byType(ScanPage))).pop((
-      text: 'GSTIN: 36AAOFT5116E125\nDATE: 2026-12-31\nSUB TOTAL 570.00\nCGST 2.5% 14.25\nSGST 2.5% 14.25',
+      text: 'RESTAURANT\nGSTIN: 36AAOFT5116E125\nDATE: 2026-12-31\nSUB TOTAL 570.00\nCGST 2.5% 14.25\nSGST 2.5% 14.25',
       gstins: <String>[],
     ));
     await tester.pumpAndSettle();
@@ -79,8 +78,6 @@ void main() {
     final entry = find.text('Review tax on this bill');
     await tester.ensureVisible(entry);
     await tester.tap(entry);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Food at a restaurant or takeaway'));
     await tester.pumpAndSettle();
     expect(find.text('Restaurant and takeaway receipts'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -112,11 +109,13 @@ void main() {
           matching: find.byType(Scrollable),
         )
         .first;
-    final dropdown = find.byType(DropdownButton<RestaurantPremises>);
-    await tester.scrollUntilVisible(dropdown, 250, scrollable: scrollable);
-    await tester.tap(dropdown);
+    final refine = find.text('Refine this check (optional)');
+    await tester.scrollUntilVisible(refine, 250, scrollable: scrollable);
+    await tester.tap(refine);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('No — regular restaurant or café').last);
+    final standalone = find.text('Standalone restaurant or café');
+    await tester.scrollUntilVisible(standalone, 150, scrollable: scrollable);
+    await tester.tap(standalone);
     await tester.pumpAndSettle();
     final confirmation = find.byType(CheckboxListTile);
     await tester.scrollUntilVisible(confirmation, 150, scrollable: scrollable);

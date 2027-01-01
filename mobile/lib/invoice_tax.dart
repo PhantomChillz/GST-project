@@ -10,6 +10,8 @@ typedef InvoiceDraft = ({
   DateTime? date,
   List<InvoiceLine> lines,
   int? printedGst,
+  ReceiptTaxDraft summary,
+  InvoiceSplit split,
 });
 
 class InvoiceLine {
@@ -66,21 +68,33 @@ final _simpleBillRow = RegExp(
   r'^(.+?)\s+(\d+(?:\.\d+)?)\s+(?:RS\.?\s*|₹\s*|INR\s*)?([\d,]+(?:\.\d{1,2})?)$',
   caseSensitive: false,
 );
+final _pricedBillHeader = RegExp(
+  r'^(?:NO\.?\s*)?(?:NAME|ITEM(?:\s+NAME)?|DESCRIPTION)\s+(?:QTY|QUANTITY)\s+(?:PRICE|RATE)\s+(?:AMOUNT|AMT)$',
+  caseSensitive: false,
+);
+final _pricedBillRow = RegExp(
+  r'^(?:\d+\s+)?(.+?)\s+(\d+(?:\.\d+)?)\s+(?:RS\.?\s*|₹\s*)?([\d,]+(?:\.\d{1,2})?)\s+(?:RS\.?\s*|₹\s*)?([\d,]+(?:\.\d{1,2})?)$',
+  caseSensitive: false,
+);
 final _simpleBillEnd = RegExp(
   r'^(?:SUB\s*TOTAL|TOTAL|CGST|SGST|UTGST|IGST|GRAND\s+TOTAL|GST\s+SUMMARY|TAX\s+SUMMARY)\b',
   caseSensitive: false,
 );
 
-List<InvoiceLine> _readSimpleBillRows(List<String> lines, int header) {
+List<InvoiceLine> _readSimpleBillRows(
+  List<String> lines,
+  int header, {
+  bool priced = false,
+}) {
   final rows = <InvoiceLine>[];
   for (final line
       in lines
           .skip(header + 1)
           .takeWhile((line) => !_simpleBillEnd.hasMatch(line))) {
-    final match = _simpleBillRow.firstMatch(line);
+    final match = (priced ? _pricedBillRow : _simpleBillRow).firstMatch(line);
     if (match != null &&
         RegExp(r'[A-Z]', caseSensitive: false).hasMatch(match[1]!)) {
-      final value = parsePaise(match[3]!);
+      final value = parsePaise(match[priced ? 4 : 3]!);
       if (value != null)
         rows.add(
           InvoiceLine(description: match[1]!, quantity: match[2], value: value),
@@ -103,6 +117,45 @@ final _wideInvoiceHeader = RegExp(
   r'HSN\s*/\s*SAC.*RATE\s+QUANTITY\s+PER\s+RATE',
   caseSensitive: false,
 );
+final _wideInvoiceRow = RegExp(
+  r'^\s*\d{1,3}\s+(.+?)\s+(\d{8}|\d{6}|\d{4})\s+([\d,]+\.\d{2})\s+(\d+(?:\.\d+)?)\s+[A-Z]+\s+([\d,]+\.\d{2})(?:\s+(\d{1,2}(?:\.\d{1,2})?)\s*%)?\s+([\d,]+\.\d{2})$',
+  caseSensitive: false,
+);
+
+List<InvoiceLine> _readWideInvoiceRows(List<String> lines, int header) {
+  final result = <InvoiceLine>[];
+  for (final line
+      in lines
+          .skip(header + 1)
+          .takeWhile(
+            (line) => !RegExp(
+              r'AMOUNT BEFORE TAX|PREPARED BY|TAX SUMMARY',
+              caseSensitive: false,
+            ).hasMatch(line),
+          )) {
+    final row = _wideInvoiceRow.firstMatch(line);
+    if (row == null) continue;
+    final quantity = double.tryParse(row[4]!);
+    final unitNet = parsePaise(row[5]!);
+    final net = parsePaise(row[7]!);
+    if (quantity == null ||
+        unitNet == null ||
+        net == null ||
+        (unitNet * quantity - net).abs() > quantity + 1)
+      continue;
+    result.add(
+      InvoiceLine(
+        description: row[1]!,
+        code: row[2]!,
+        quantity: row[4],
+        value: net,
+        printedRate: parsePaise(row[6] ?? ''),
+      ),
+    );
+  }
+  return result;
+}
+
 InvoiceDraft readInvoice(String text) {
   final summary = readReceiptTax(text);
   // Tesseract's alternate layout repeats the same receipt in a separate pass.
@@ -119,9 +172,12 @@ InvoiceDraft readInvoice(String text) {
         // These wide tables have separate unit gross/net columns. The simple
         // row grammar below can misread one of those columns as a tax amount.
         // Only return rows from layouts whose fields are unambiguous.
-        if (wideHeader >= 0) return rows;
+        if (wideHeader >= 0) return _readWideInvoiceRows(lines, wideHeader);
         final simpleHeader = lines.indexWhere(_simpleBillHeader.hasMatch);
         if (simpleHeader >= 0) return _readSimpleBillRows(lines, simpleHeader);
+        final pricedHeader = lines.indexWhere(_pricedBillHeader.hasMatch);
+        if (pricedHeader >= 0)
+          return _readSimpleBillRows(lines, pricedHeader, priced: true);
         for (final line in lines) {
           final row = _invoiceRow.firstMatch(line);
           if (row == null) continue;
@@ -161,19 +217,115 @@ InvoiceDraft readInvoice(String text) {
       })
       .where((rows) => rows.isNotEmpty)
       .toList();
-  // Disagreeing reads need a fresh review. Preserve duplicates within a pass.
-  String signature(List<InvoiceLine> rows) => rows
-      .map(
-        (row) =>
-            '${row.description.toLowerCase()}|${row.quantity}|${row.code}|${row.value}|${row.printedRate}|${row.charged}',
-      )
-      .join('\n');
-  final lines =
-      passes.isNotEmpty &&
-          passes.every((rows) => signature(rows) == signature(passes.first))
-      ? passes.first
-      : <InvoiceLine>[];
-  return (date: summary.date, lines: lines, printedGst: summary.totalGstPaise);
+  // Match rows by normalized item identity before combining independent OCR
+  // reads. Keep agreed and independently available fields; disputed values
+  // remain editable instead of clearing the entire invoice.
+  String identity(InvoiceLine line) =>
+      line.description.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+  final lines = <InvoiceLine>[];
+  if (passes.isNotEmpty &&
+      passes.every(
+        (rows) =>
+            rows.length == passes.first.length &&
+            List.generate(
+              rows.length,
+              (i) => identity(rows[i]) == identity(passes.first[i]),
+            ).every((same) => same),
+      )) {
+    T? agreed<T>(Iterable<T?> values) {
+      final present = values.whereType<T>().toSet();
+      return present.length == 1 ? present.single : null;
+    }
+
+    for (var i = 0; i < passes.first.length; i++) {
+      final reads = passes.map((rows) => rows[i]).toList();
+      lines.add(
+        InvoiceLine(
+          description: reads.first.description,
+          quantity: agreed(reads.map((line) => line.quantity)),
+          code:
+              agreed(
+                reads.map((line) => line.code.isEmpty ? null : line.code),
+              ) ??
+              '',
+          value: agreed(reads.map((line) => line.value)),
+          charged: agreed(reads.map((line) => line.charged)),
+          printedRate: agreed(reads.map((line) => line.printedRate)),
+        ),
+      );
+    }
+  }
+  final split = detectInvoiceSplit(text, summary);
+  // A summary belongs to a line only if the sole line accounts for the
+  // entire explicitly printed taxable value.
+  if (lines.length == 1 &&
+      split == InvoiceSplit.intraState &&
+      summary.summaryIssue == null &&
+      lines.single.value != null &&
+      lines.single.value == summary.taxablePaise) {
+    final line = lines.single;
+    final central = summary.cgstPaise!;
+    final state = summary.stateGstPaise!;
+    final a = parsePaise(summary.cgstRate ?? '');
+    final b = parsePaise(summary.stateGstRate ?? '');
+    lines[0] = InvoiceLine(
+      description: line.description,
+      quantity: line.quantity,
+      code: line.code,
+      value: line.value,
+      charged: line.charged ?? central + state,
+      printedRate: line.printedRate ?? (a != null && b != null ? a + b : null),
+      central: central,
+      state: state,
+    );
+  }
+  return (
+    date: summary.date,
+    lines: lines,
+    printedGst: summary.totalGstPaise,
+    summary: summary,
+    split: split,
+  );
+}
+
+/// Identify restaurant-service receipts from the printed service code or
+/// merchant/food descriptions. The tax percentage is deliberately excluded.
+bool isRestaurantReceipt(String text) {
+  final invoice = readInvoice(text);
+  final codes = invoice.lines
+      .map((line) => line.code)
+      .where((code) => code.isNotEmpty);
+  final restaurantCode = RegExp(r'^99633[12]$');
+  if (codes.any((code) => !restaurantCode.hasMatch(code))) return false;
+  if (codes.any(restaurantCode.hasMatch)) return true;
+  final printedCode = RegExp(r'\b99633[12]\b');
+  if (printedCode.hasMatch(text)) return true;
+  final words = text.toUpperCase();
+  final restaurantName = RegExp(
+    r'\b(?:RESTAURANT|RESTO|CAFE|CAFÉ|BISTRO|EATERY|TAKE\s*AWAY|DINE\s*IN)\b',
+  );
+  final food = RegExp(
+    r'\b(?:BIRYANI|MANDI|AMERICANO|CAPPUCCINO|PIZZA|BURGER|THALI|DOSA|COFFEE|NOODLES)\b',
+  );
+  final itemContext = RegExp(
+    r'\b(?:TABLE|KOT|PARCEL|WAITER|DINE\s*IN|TAKE\s*AWAY)\b',
+  );
+  return restaurantName.hasMatch(words) ||
+      food.hasMatch(words) && itemContext.hasMatch(words);
+}
+
+InvoiceSplit detectInvoiceSplit(String text, ReceiptTaxDraft summary) {
+  final intra = summary.cgstPaise != null && summary.stateGstPaise != null;
+  final inter = RegExp(
+    r'^\s*(?:OUTPUT\s+)?IGST\b[^\n]*\d',
+    caseSensitive: false,
+    multiLine: true,
+  ).hasMatch(text);
+  return intra == inter
+      ? InvoiceSplit.unknown
+      : intra
+      ? InvoiceSplit.intraState
+      : InvoiceSplit.interState;
 }
 
 typedef GstCode = ({String code, String label, bool service});

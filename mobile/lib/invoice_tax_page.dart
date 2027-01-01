@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'invoice_tax.dart';
 import 'ocr.dart';
 import 'receipt_tax.dart';
+import 'receipt_tax_page.dart';
 
 class InvoiceTaxPage extends StatefulWidget {
   const InvoiceTaxPage({super.key, this.receiptText});
@@ -28,6 +29,8 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
   bool _confirmed = false;
   bool _reading = false;
   String? _readText;
+  ReceiptTaxDraft? _summary;
+  bool _totalFromComponents = false;
 
   @override
   void initState() {
@@ -48,13 +51,24 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
 
   void _fill(InvoiceDraft draft) {
     _date.text = draft.date?.toIso8601String().split('T').first ?? '';
-    _printed.text = _number(draft.printedGst);
+    final summary = draft.summary;
+    _totalFromComponents =
+        draft.printedGst == null &&
+        summary.cgstPaise != null &&
+        summary.stateGstPaise != null;
+    _printed.text = _number(
+      draft.printedGst ??
+          (_totalFromComponents
+              ? summary.cgstPaise! + summary.stateGstPaise!
+              : null),
+    );
     _lines
       ..clear()
       ..addAll(draft.lines);
     _selections.clear();
     _confirmed = false;
-    _split = InvoiceSplit.unknown;
+    _summary = draft.summary;
+    _split = draft.split;
   }
 
   Future<void> _import() async {
@@ -166,6 +180,23 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
         ) ??
         [];
     final choice = _selections[line];
+    final rateCandidates =
+        (_split == InvoiceSplit.unknown
+                ? catalog?.rulesFor(
+                        line.code,
+                        parseInvoiceDate(_date.text.trim()),
+                        InvoiceSplit.intraState,
+                        roomValuePerDay: line.roomValuePerDay,
+                      ) ??
+                      const <GstRule>[]
+                : rules)
+            .map((rule) => rule.rate)
+            .toSet()
+            .toList()
+          ..sort();
+    final suggestions = line.code.isEmpty
+        ? catalog?.search(line.description) ?? const <GstCode>[]
+        : const <GstCode>[];
     final result = checkInvoiceLine(line, choice, _split);
     final title = switch (result.verdict) {
       TaxVerdict.matches => 'Matches selected rule',
@@ -210,7 +241,28 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
             if (line.code.isNotEmpty) Text('HSN/SAC ${line.code}'),
             if (line.charged != null)
               Text('GST charged · ${formatPaise(line.charged!)}'),
+            if (line.central != null)
+              Text('CGST · ${formatPaise(line.central!)}'),
+            if (line.state != null)
+              Text('SGST/UTGST · ${formatPaise(line.state!)}'),
+            if (line.printedRate != null)
+              Text('Rate printed on bill · ${_number(line.printedRate)}%'),
             Text(title, style: Theme.of(context).textTheme.labelLarge),
+            if (choice == null && rateCandidates.isNotEmpty) ...[
+              Text(
+                'Catalog GST rates · ${rateCandidates.map((rate) => '${_number(rate)}%').join(' / ')}',
+              ),
+              if (line.printedRate != null)
+                Text(
+                  rateCandidates.contains(line.printedRate)
+                      ? 'The rate on this bill is among the catalog candidates.'
+                      : 'The rate on this bill differs from the catalog candidates.',
+                ),
+            ],
+            if (suggestions.isNotEmpty && choice == null)
+              Text(
+                'Possible classification: ${suggestions.take(3).map((entry) => '${entry.code} · ${entry.label}').join(' / ')}',
+              ),
             if (choice == null && rules.isEmpty)
               Text(
                 line.code == '996311' && line.roomValuePerDay == null
@@ -306,6 +358,49 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
                                 : 'Scan another photo'),
                     ),
                   ),
+                  if (_summary case final summary?) ...[
+                    Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Tax read from the bill',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            if (summary.taxablePaise != null)
+                              Text(
+                                'Before GST · ${formatPaise(summary.taxablePaise!)}',
+                              ),
+                            if (summary.cgstPaise != null)
+                              Text('CGST · ${formatPaise(summary.cgstPaise!)}'),
+                            if (summary.stateGstPaise != null)
+                              Text(
+                                '${summary.usesUtgst ? 'UTGST' : 'SGST'} · ${formatPaise(summary.stateGstPaise!)}',
+                              ),
+                            if (summary.cgstPaise != null &&
+                                summary.stateGstPaise != null)
+                              Text(
+                                'Total GST read · ${formatPaise(summary.cgstPaise! + summary.stateGstPaise!)}',
+                              ),
+                            if (summary.summaryIssue != null)
+                              Text(summary.summaryIssue!),
+                          ],
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              ReceiptTaxPage(receiptText: _readText),
+                        ),
+                      ),
+                      child: const Text('This is a restaurant bill'),
+                    ),
+                  ],
                   if (_readText != null) ...[
                     Text(
                       _lines.isEmpty
@@ -368,10 +463,14 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: const InputDecoration(
-                      labelText: 'Printed total GST (₹)',
+                    decoration: InputDecoration(
+                      labelText: 'Total GST (₹)',
+                      helperText: _totalFromComponents
+                          ? 'Calculated from detected CGST and SGST/UTGST'
+                          : 'Total printed on the invoice',
                     ),
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) =>
+                        setState(() => _totalFromComponents = false),
                   ),
                   const SizedBox(height: 12),
                   for (var i = 0; i < _lines.length; i++) _lineCard(catalog, i),
@@ -394,8 +493,8 @@ class _InvoiceTaxPageState extends State<InvoiceTaxPage> {
                         _lines.every((line) => line.charged != null))
                       Text(
                         printed == sum
-                            ? 'Item GST adds up to the printed total.'
-                            : 'Item GST adds up to ${formatPaise(sum)}. The invoice shows ${formatPaise(printed)}.',
+                            ? 'Item GST adds up to the bill total.'
+                            : 'Item GST adds up to ${formatPaise(sum)}. The bill total is ${formatPaise(printed)}.',
                       ),
                     if (_confirmed &&
                         unresolved == 0 &&
